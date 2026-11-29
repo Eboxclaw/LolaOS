@@ -15,6 +15,7 @@ The first vertical slice is **LFM3-1.7B text streaming** on a Google Pixel 8 Pro
 - [Device testing](DEVICE_TESTING.md) — install the rolling signed APK on a real phone and run the A5 protocol.
 - [Brand identity](BRAND_IDENTITY.md) — official LOLA logo and mascot usage.
 - [Architecture](ARCHITECTURE.md) — runtime components, ownership and execution paths.
+- [Compute placement](COMPUTE_PLACEMENT.md) — model/workload/device-specific CPU, GPU and accelerator allocation policy (ADR-045).
 - [Inference contract](INFERENCE_CONTRACT.md) — backend-neutral API, streaming, state and cancellation.
 - [Native Inference](NATIVE_INFERENCE.md) — LOLA Native Inference engineering track: three-engine strategy, LFM3 targets, benchmark programme, acceptance criteria (ADR-044).
 - [ADR-043](ADR-043-MEMORY-SKILLS-WORKFLOW-GRAPHS.md) — memory, embeddings/RAG, Agent Skills and typed workflow graphs.
@@ -31,6 +32,7 @@ The first vertical slice is **LFM3-1.7B text streaming** on a Google Pixel 8 Pro
 6. LFM3 is the in-scope model family for this project vertical.
 7. GGUF and ONNX are accepted interchange/import paths; no proprietary weight format is required of model authors.
 8. The native engine must earn adoption through correctness and same-device benchmarks against reference runtimes.
+9. Compute placement is workload-, model- and device-specific. Streaming receives foreground responsiveness priority; Decision uses the best validated non-conflicting path, not a fixed CPU/GPU/NPU assignment.
 
 ## Current implementation status
 

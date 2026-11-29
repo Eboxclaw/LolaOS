@@ -54,9 +54,16 @@ progressively implement:
 - **Memory** — explicit allocation, reuse, bounded working sets,
   memory-pressure handling (Android 17 anon-RSS budget per MOBILE_FIRST).
 - **ARM64 CPU** — NEON optimisations, hardware feature detection, runtime
-  kernel dispatch.
-- **GPU/NPU** — optional paths only on verified operator coverage and
-  measured wins; no assumption that GPU/NPU beats a well-optimised CPU path.
+  kernel dispatch; the portable baseline, not a presumed winner for every
+  operation.
+- **GPU/NPU** — candidate paths selected per device, model and workload
+  phase after exact operator coverage, correctness and measured end-to-end
+  wins; no global processor ranking.
+- **Compute placement** — ACE gives foreground Streaming responsiveness
+  priority, then assigns Decision work to the best validated non-conflicting
+  backend when useful. CPU, GPU and vendor accelerators remain interchangeable
+  candidates behind the backend boundary; there is no fixed pipeline-to-chip
+  mapping.
 - **Streaming** — low-latency token delivery, bounded buffering,
   backpressure, cancellation.
 - **Sessions** — safe reuse of recurrent/convolutional and attention state.
@@ -101,11 +108,33 @@ quantisation format and level, prompt templates and inputs, context lengths,
 sampling parameters, generation limits, device conditions and thermal
 starting state.
 
-Measure: model-load time · TTFT · prefill tok/s · decode tok/s · peak
-PSS · state/cache memory · thermal degradation · battery · cancellation
-latency · session continuation correctness · streaming correctness. CPU and
-GPU measured separately where supported; NPU only where the exact operators
-and model path are supported.
+Measure: model-load time · TTFT · prefill tok/s · decode tok/s · inter-token
+latency · peak PSS · state/cache memory · thermal degradation · battery ·
+cancellation latency · session continuation correctness · streaming
+correctness · decision quality/calibration · cross-pipeline interference.
+CPU and GPU are measured separately where supported; NPU only where the
+exact operators and model path are supported.
+
+The placement experiment is paired, not a one-model leaderboard:
+
+- CPU Streaming + CPU Decision is the portable baseline.
+- CPU Streaming + GPU Decision and GPU Streaming + CPU Decision test split
+  placement where both model paths are supported.
+- GPU + GPU tests whether sharing the same accelerator is better than
+  splitting, including contention and safe serialization.
+- NPU combinations are added only for exact, compiled and correctness-tested
+  model paths on the target device.
+- Run both sequential turns (Decision then Streaming) and Decision events
+  arriving during active Streaming. Do not claim a concurrency benefit from
+  isolated per-model timings.
+- Separate Decision readout, Streaming prefill and Streaming decode results;
+  the fastest backend can differ by phase.
+
+Every row records device/SoC, Android build, runtime and driver versions,
+model revision/hash, quantization, context and prompt shape, execution
+partition/fallback, warm/cold state, thermal starting point and repeated
+p50/p95 results. The chosen policy is based on total interaction latency,
+quality, memory and energy—not the fastest isolated kernel.
 
 **Emulator measurements remain classified as plumbing and functional
 validation, never physical-device performance evidence** (the standing rule

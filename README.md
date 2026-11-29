@@ -10,6 +10,7 @@ text streaming on a phone, on-device, with honest measurements.
 
 **ACE documents:** [ACE README — direction & status](docs/ace/README.md) ·
 [ARCHITECTURE](docs/ace/ARCHITECTURE.md) ·
+[COMPUTE_PLACEMENT](docs/ace/COMPUTE_PLACEMENT.md) ·
 [INFERENCE_CONTRACT](docs/ace/INFERENCE_CONTRACT.md) ·
 [ANDROID_POC + acceptance checklist](docs/ace/ANDROID_POC.md) ·
 [ANDROID_REFERENCE_BACKEND](docs/ace/ANDROID_REFERENCE_BACKEND.md) ·

@@ -65,12 +65,16 @@ Capabilities must be explicit and queryable:
 - supported quantization/tensor types;
 - supported operators and cache modes;
 - context limits by device/backend profile;
+- support for each operation: score/readout, prefill and decode;
 - streaming support;
 - cancellation support;
 - modality support;
-- accelerator placement and fallback behaviour.
+- execution device class (CPU, GPU or vendor accelerator), runtime/driver identity and fallback/partition behaviour;
+- correctness qualification for the exact model/backend/quantization path.
 
-A backend must reject unsupported graphs rather than silently produce partial or incorrect output. Report actual partitioning and fallback where the runtime supports mixed execution.
+Compute placement belongs to ACE policy above the backend contract. The policy needs observable backend identity and capability evidence, but an inference backend must not choose the pipeline's priority or grant itself additional resources. Runtime-reported placement must describe where operators actually executed, including mixed or CPU-fallback partitions where supported; a requested accelerator is not proof of accelerator execution.
+
+A backend must reject unsupported graphs rather than silently produce partial or incorrect output. Report actual partitioning and fallback where the runtime supports mixed execution. A live session is not migrated between backends unless the backend contract explicitly supports a state-preserving transfer; otherwise placement changes happen at a safe session boundary.
 
 ## 7. Reference and native backends
 

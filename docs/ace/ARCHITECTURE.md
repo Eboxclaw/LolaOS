@@ -27,15 +27,16 @@ LOLA ACE host (Rust, in-process)
   ├── Streaming pipeline (independent lifecycle)
   ├── Tool registry (proposals, validation, approval)
   ├── Model registry / residency manager
+  ├── Compute placement policy + device benchmark profiles
   └── Backend-neutral inference contract
           |
 Inference backends
   ├── Reference backend(s) for correctness and baseline
   └── LOLA Native Engine
         ├── LFM3 model frontend / graph lowering
-        ├── CPU ARM64 kernels (first target)
-        ├── GPU backend (only after device/operator validation)
-        └── vendor accelerator adapter (optional, later)
+        ├── ARM64 CPU backend (portable baseline)
+        ├── GPU backend (per-device and per-model validation)
+        └── optional vendor accelerator adapters (including NPU paths)
 ```
 
 The runtime lives in the app process. Do not rely on child inference processes or a local daemon on Android. Keep Kotlin↔Rust calls coarse-grained; token streaming should use bounded batches/events rather than one FFI call per scalar token if that creates measurable overhead.
@@ -84,7 +85,7 @@ The runtime supports multiple execution strategies rather than treating ReAct as
 | Search / Deliberation | Candidate generation and evaluation within a fixed budget |
 | Reflection / Recovery | Validate, repair or retry after a detected failure |
 
-Selection is performed by a deterministic host policy using task class, device capability, latency target, available model capabilities and budgets. Model-generated classifications may be advisory only.
+Selection is performed by a deterministic host policy using task class, model and operation capabilities, validated backend profiles, latency target, available device resources and budgets. Model-generated classifications may be advisory only. The policy chooses an execution backend per model/workload/device; it does not bind Decision or Streaming to a processor class.
 
 ## 5. Budgets and safety
 
@@ -132,10 +133,14 @@ The advertised model context length is not the same as a feasible phone context.
 - Use a narrow, versioned FFI boundary with explicit ownership, errors and cancellation. UniFFI is a candidate for Kotlin↔Rust; validate generated bindings and Android ABI packaging in the POC.
 - Avoid unnecessary cross-language calls in token hot paths.
 
-## 9. Performance policy
+## 9. Performance and compute-placement policy
 
-No backend is declared superior by file format alone. Compare on the same device, checkpoint, quantization class, prompt, context, generation length and thermal conditions.
+No backend is declared superior by processor label, model file format or one isolated benchmark. Compare on the same device, model checkpoint, quantization class, prompt, context, generation length and thermal conditions. Placement is selected per model and workload phase (Decision readout, Streaming prefill or Streaming decode), not by a universal CPU/GPU/NPU ranking.
 
-Measure TTFT p50/p95, prefill tokens/s, decode tokens/s, inter-token latency, peak RSS/PSS, model load time, energy/temperature where measurable, cancellation latency, session interference and output correctness.
+Measure TTFT p50/p95, prefill tokens/s, decode tokens/s, inter-token latency, peak RSS/PSS, model load time, energy/temperature where measurable, cancellation latency, session interference and output correctness. Correctness and supported-operator coverage are hard eligibility gates; latency alone cannot qualify a backend.
 
-CPU ARM64 is the first native target. GPU and NPU paths are optional optimizations gated by exact operator coverage, stable drivers and measured end-to-end gains.
+ARM64 CPU remains the portable baseline and first native implementation target. GPU and NPU are candidate execution paths, enabled only for model/operator combinations that pass correctness, stability and same-device end-to-end benchmarks. A faster isolated decision call is not a win if it steals time from foreground token delivery, increases total turn latency or causes memory/thermal regressions.
+
+During foreground generation, Streaming has the responsiveness priority. A Decision call that is a prerequisite for the current turn must still meet its own deadline before generation begins; it must not be starved. For Decision work that arrives while generation is active, use a validated non-conflicting backend when that improves aggregate behaviour. Otherwise serialize work or share the backend at a safe boundary. “Second-best processor” is a useful intuition, not a fixed ranking rule: the best alternative depends on model compatibility, contention, memory residency, transfer cost and the measured end-to-end result.
+
+Choose placement before creating or loading the model session. Do not silently migrate a live session between CPU/GPU/NPU: convolution state, attention/KV state, scratch buffers and runtime handles may be backend-specific. A change of placement requires a supported state transfer or a safe session boundary and re-prefill.
