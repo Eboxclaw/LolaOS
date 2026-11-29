@@ -423,3 +423,39 @@ stay classified as plumbing/functional validation, never device evidence.
 - **ADR-043** (merged): memory/skills/workflow remain model-independent
   ACE substrates; the native engine is their streaming-model backend
   candidate, nothing in ADR-044 alters ADR-043's boundaries.
+
+---
+
+*ACE compute-placement round (2026-11-29). Full policy and benchmark
+protocol: [Compute placement](ace/COMPUTE_PLACEMENT.md).*
+
+**ADR-045 — ACE compute placement is workload-, model- and device-specific;
+foreground Streaming receives responsiveness priority.** Decision and
+Streaming remain separate logical pipelines and are not permanently bound
+to CPU, GPU or NPU. ARM64 CPU is the portable baseline; GPU and vendor
+accelerators are eligible only for exact model/operator paths that pass
+correctness and same-device performance gates. Placement is selected per
+model and workload phase from validated device profiles, with memory,
+residency, runtime fallback, energy, thermal state and cross-pipeline
+contention included. During active foreground generation, protect Streaming
+latency; assign Decision work to the best validated non-conflicting path
+when that improves aggregate behaviour, otherwise safely serialize or
+share a backend. A static “second-fastest processor” ranking is not policy.
+Decision remains a prerequisite when the turn's routing semantics require
+it and must meet its own deadline; Streaming priority must not starve it.
+Placement is fixed for a live session unless state-preserving migration is
+explicitly supported. No runtime scheduler or accelerator path is claimed
+by this ADR: implementation follows physical-device evidence.
+
+**Reconciliation:**
+- **ADR-018** remains the compute roadmap: portable CPU plus validated GPU
+  support, with vendor NPU integrations optional. ADR-045 changes placement
+  policy, not the approved backend implementation scope.
+- **ADR-024** remains unchanged: the Decision model is prefill-only and its
+  KV is transient.
+- **ADR-038** remains the governing optimization rule: correctness, quality,
+  memory, energy and tail-latency gates precede adoption.
+- **ADR-042/044** remain unchanged: LOLA Native Inference is the strategic
+  engine; llama.cpp and LiteRT-LM keep their documented reference roles.
+- **ADR-043** remains unchanged: Decision and Streaming keep separate
+  lifecycles, state ownership and typed communication.
