@@ -1,5 +1,8 @@
 # UI/UX — Requirements (carve-out partially lifted 2026-11-11)
 
+> **Historical / legacy document (2026-12-10).** This file records the earlier trading-oriented LOLA design. It is retained for provenance and possible research reuse, but it is not the active LOLA ACE product specification. Use [`docs/ace/README.md`](ace/README.md), [`docs/ace/ROADMAP`](ROADMAP.md) and [`docs/ace/DOCUMENTATION_AUDIT.md`](ace/DOCUMENTATION_AUDIT.md) as the current project references. Do not implement its assumptions without a fresh ACE review and explicit decision.
+
+
 > The interface concept now lives in **[LORD.md](LORD.md)**: minimalist
 > Obsidian-like app with plugins and chat, LORD as the state-machine
 > mascot, SDK as background service. Requirements below remain binding.

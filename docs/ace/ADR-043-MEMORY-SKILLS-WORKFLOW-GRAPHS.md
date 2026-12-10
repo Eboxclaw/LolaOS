@@ -139,7 +139,7 @@ Decision and Streaming remain independent peers with separate lifecycle, budgets
 
 Communication is via typed events and immutable run snapshots. Decision must never hold a lock that blocks Streaming token delivery. A Streaming model's tool-call proposal returns control to Decision; Decision validates/executes the tool or retrieval node and starts a subsequent generation segment with a new immutable context snapshot. Do not mutate an in-flight prompt or silently splice newly retrieved text into a running decode.
 
-The runtime may host multiple streaming model profiles/backends in future, but the initial ACE vertical remains LFM3-1.7B on the reference path until the physical-device acceptance gate passes. Model choice is capability- and budget-driven, not hardcoded into skills or graph definitions. The decision path may use deterministic policy first; a dedicated decision model is optional and must not be required for correctness or authorization.
+The runtime may host multiple streaming model profiles/backends in future, but the initial ACE vertical remains LFM3-1.7B on the reference path until the physical-device acceptance gate passes. Model choice is capability- and budget-driven, not hardcoded into skills or graph definitions. The decision path must use deterministic host policy for routing, permissions and authorization. d1-2B is the selected optional decision-model target under ADR-046; invoke it only when a bounded typed assessment adds value. It is not required for baseline chat, and its output never grants authority.
 
 ### 7. Android and resource policy
 
@@ -201,4 +201,4 @@ Required benchmark suite: retrieval (Recall@k, MRR, NDCG, answer faithfulness/so
 - Whether TurboQuant can be implemented efficiently on ARM64 and preserve retrieval quality at LOLA's target dimensions.
 - Whether the LFM3 backend exposes enough stable internal state for a FlashMem-inspired experiment.
 - Whether workflow definitions should use YAML or JSON as the canonical serialized form; the schema and semantics matter more than the syntax.
-- Whether a separate decision model is worthwhile after deterministic routing and LFM3 streaming are measured.
+- How often d1-2B should be invoked, and whether its measured quality/latency benefit justifies its memory and energy cost for each task class.

@@ -1,74 +1,41 @@
 # LOLA ACE
 
-**ACE — Adaptive Cognitive Execution.** An Android-first, local-first AI
-application and execution runtime. The first vertical slice is LFM3-1.7B
-text streaming on a phone, on-device, with honest measurements.
+**ACE — Adaptive Cognitive Execution.** An Android-first, local-first AI application and execution runtime.
 
-> A document, type contract or successful compile is not evidence that a
-> model runs. Evidence is a golden output on hardware and a measured
-> number. — [docs/ace](docs/ace/README.md)
+The selected local model profile is **LFM3-1.7B for Streaming + d1-2B for typed Decision**. **LFM3-Audio-2B** is an optional future speech specialist. These are model decisions, not claims that all three models are integrated.
 
-**ACE documents:** [ACE README — direction & status](docs/ace/README.md) ·
-[ARCHITECTURE](docs/ace/ARCHITECTURE.md) ·
-[INFERENCE_CONTRACT](docs/ace/INFERENCE_CONTRACT.md) ·
-[ANDROID_POC + acceptance checklist](docs/ace/ANDROID_POC.md) ·
-[ANDROID_REFERENCE_BACKEND](docs/ace/ANDROID_REFERENCE_BACKEND.md) ·
-[BRAND_IDENTITY](docs/ace/BRAND_IDENTITY.md)
+## Start here
 
-## What exists now
+- [ACE documentation index](docs/ace/README.md)
+- [Final architecture decisions](docs/ace/DECISIONS.md)
+- [Delivery roadmap](docs/ROADMAP.md)
+- [Runtime architecture](docs/ace/ARCHITECTURE.md)
+- [Inference contract](docs/ace/INFERENCE_CONTRACT.md)
+- [Model and audio strategy](docs/ace/MODEL_AND_AUDIO_STRATEGY.md)
+- [Android implementation and validation](docs/ace/ANDROID_IMPLEMENTATION.md)
+- [Compute placement policy](docs/ace/COMPUTE_PLACEMENT.md)
+- [LOLA Native Inference](docs/ace/NATIVE_INFERENCE.md)
+- [Documentation audit](docs/ace/DOCUMENTATION_AUDIT.md)
 
-- **`android/`** — Kotlin/Compose app (`ai.lola.ace`): Conversas, Modelos,
-  Diagnóstico. Pinned model catalogue (`models/catalog.v1.json`), resumable
-  verified downloads, private SQLite chat history, streaming local inference
-  through a **backend-neutral Kotlin contract** currently served by a
-  pinned llama.cpp CPU reference backend (`b11960`). No simulated output.
-- **`crates/ace-*`** — Rust contracts: `ace-core` (execution budgets,
-  Decision/Streaming pipelines, cooperative cancellation), `ace-inference`
-  (backend-neutral model/session/generation contract), `ace-models`
-  (catalogue validation, revision pinning, streaming SHA-256, lifecycle).
-  Contracts only — not yet wired into the app (the Kotlin↔Rust bridge is a
-  queued slice).
-- **Golden suite + device harness** — `evals/ace/` (fixed pt-BR prompt set,
-  capture helper) for the on-device validation sequence.
+## Implementation truth
 
-**Not yet validated:** physical-device golden outputs, TTFT/prefill/decode,
-PSS/thermal. The reference backend is not the LOLA Native Engine; the native
-engine must earn adoption through same-device benchmarks
-([ANDROID_POC](docs/ace/ANDROID_POC.md) §5).
+- Android currently runs **LFM3-1.7B text generation** through a Kotlin/JNI llama.cpp b11960 CPU reference backend.
+- The Android catalogue contains one pinned LFM3-1.7B Q4_K_M GGUF artifact.
+- Rust ACE contracts exist, but the Kotlin app is not yet bridged to them.
+- d1-2B is selected but has no Android artifact/readout integration.
+- Audio capture, ASR, TTS, LiquidCodec integration and playback are not implemented.
+- Emulator validation exists; physical Pixel 8 Pro performance, PSS and thermals remain unverified.
+- LOLA Native Inference and adaptive CPU/GPU/NPU scheduling have not replaced the reference path.
 
-## Engine lab (legacy workspace)
+> A model card, GGUF artifact, contract, catalogue entry or successful compile does not prove end-to-end execution on Android.
 
-The `crates/lola-*` Rust workspace — harness kernel, decision ledger,
-lola-memory (SQLite/graph/kNN), and the **nano-RIPL LFM3 engine** (own GGUF
-reader, NEON kernels, q8_0 KV, quality gates: ppl-Δ, NIA, token-identity) —
-is retained in full as the **engine lab**: the bench where LOLA Native Engine
-kernels and quality gates are built and proven before any adoption into ACE.
-It is developed, tested and benchmarked on its own spine
-([ROADMAP](docs/ROADMAP.md) S-slices, F-fruits); nothing in it is claimed as
-a shipping product surface.
+The former trading-oriented workspace and root-level documents are retained for historical provenance. They are not active ACE requirements unless explicitly re-adopted in [Final Decisions](docs/ace/DECISIONS.md).
 
-- [ENGINE — our LFM3-specialized engine](docs/ENGINE.md) ·
-  [NANO_RIPL — model pairs, residency, compute tiers](docs/NANO_RIPL.md) ·
-  [OPTIMIZATIONS](docs/OPTIMIZATIONS.md) ·
-  [BENCHMARKS — recorded numbers vs budgets](docs/BENCHMARKS.md)
-- Kernel & memory docs ([HARNESS](docs/HARNESS.md),
-  [MEMORY](docs/MEMORY.md), [PIPELINE](docs/PIPELINE.md),
-  [ROUTER](docs/ROUTER.md)) describe the lab's decision-loop lineage; the
-  trading vertical (Hyperliquid) they target is **not** an active ACE
-  surface.
-
-## Quickstart
+## Local validation
 
 ```bash
-# Android app (CI parity: Gradle 9.5.0, NDK 29.0.13113456, CMake 3.31.6)
 cd android && gradle :app:testDebugUnitTest :app:assembleDebug
-
-# Engine lab
 cargo test --all
 ```
 
-## Process
-
-[ROADMAP — slices & exit criteria](docs/ROADMAP.md) ·
-[DECISIONS — ADR log](docs/DECISIONS.md) ·
-[RESEARCH](docs/RESEARCH.md) · [LIQUID — positioning deep-dive](docs/LIQUID.md)
+Android and Rust validation are separate. Passing either build does not prove physical-device model execution.

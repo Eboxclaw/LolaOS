@@ -27,18 +27,23 @@ LOLA ACE host (Rust, in-process)
   ├── Streaming pipeline (independent lifecycle)
   ├── Tool registry (proposals, validation, approval)
   ├── Model registry / residency manager
+  ├── Compute placement policy + device benchmark profiles
   └── Backend-neutral inference contract
           |
 Inference backends
   ├── Reference backend(s) for correctness and baseline
   └── LOLA Native Engine
         ├── LFM3 model frontend / graph lowering
-        ├── CPU ARM64 kernels (first target)
-        ├── GPU backend (only after device/operator validation)
-        └── vendor accelerator adapter (optional, later)
+        ├── ARM64 CPU backend (portable baseline)
+        ├── GPU backend (per-device and per-model validation)
+        └── optional vendor accelerator adapters (including NPU paths)
 ```
 
 The runtime lives in the app process. Do not rely on child inference processes or a local daemon on Android. Keep Kotlin↔Rust calls coarse-grained; token streaming should use bounded batches/events rather than one FFI call per scalar token if that creates measurable overhead.
+
+### Selected model roles
+
+The initial target profile is LFM3-1.7B for user-facing Streaming and d1-2B for typed Decision. d1-2B is not a conversational generator; its native typed-answer protocol must be represented explicitly by the inference contract. LFM3-Audio-2B is an optional future speech specialist for ASR/TTS, with LiquidCodec as a codec component. These two additions are not currently integrated into the Android app. d1-Omni is deferred; see [MODEL_AND_AUDIO_STRATEGY](MODEL_AND_AUDIO_STRATEGY.md).
 
 ## 3. Decision and Streaming pipelines
 
@@ -84,7 +89,7 @@ The runtime supports multiple execution strategies rather than treating ReAct as
 | Search / Deliberation | Candidate generation and evaluation within a fixed budget |
 | Reflection / Recovery | Validate, repair or retry after a detected failure |
 
-Selection is performed by a deterministic host policy using task class, device capability, latency target, available model capabilities and budgets. Model-generated classifications may be advisory only.
+Selection is performed by a deterministic host policy using task class, model and operation capabilities, validated backend profiles, latency target, available device resources and budgets. Model-generated classifications may be advisory only. The policy chooses an execution backend per model/workload/device; it does not bind Decision or Streaming to a processor class.
 
 ## 5. Budgets and safety
 
@@ -132,10 +137,18 @@ The advertised model context length is not the same as a feasible phone context.
 - Use a narrow, versioned FFI boundary with explicit ownership, errors and cancellation. UniFFI is a candidate for Kotlin↔Rust; validate generated bindings and Android ABI packaging in the POC.
 - Avoid unnecessary cross-language calls in token hot paths.
 
-## 9. Performance policy
+## 9. Inference and compute policy
 
-No backend is declared superior by file format alone. Compare on the same device, checkpoint, quantization class, prompt, context, generation length and thermal conditions.
+The architecture-level invariants are:
+- backend contracts expose capabilities, errors, cancellation and diagnostics without leaking backend-specific types into Kotlin;
+- each session owns its mutable inference state;
+- actual execution placement and CPU fallback must be observable;
+- CPU is the portable baseline; GPU/NPU are eligible only for validated model/operator paths;
+- foreground Streaming responsiveness is protected while required Decision work still meets its deadline;
+- no live-session migration is assumed.
 
-Measure TTFT p50/p95, prefill tokens/s, decode tokens/s, inter-token latency, peak RSS/PSS, model load time, energy/temperature where measurable, cancellation latency, session interference and output correctness.
+The normative interface and conformance requirements live in [Inference Contract](INFERENCE_CONTRACT.md). The detailed placement policy and benchmark matrix live in [Compute Placement](COMPUTE_PLACEMENT.md). Do not duplicate those specifications here.
 
-CPU ARM64 is the first native target. GPU and NPU paths are optional optimizations gated by exact operator coverage, stable drivers and measured end-to-end gains.
+## 10. Current implementation boundary
+
+The architecture diagram describes the target ACE topology, not a fully integrated Android runtime. The Android app currently uses Kotlin/JNI llama.cpp text generation for LFM3-1.7B. Rust ACE contracts exist but are not yet bridged into the app. d1-2B, audio inference, LOLA Native Inference as an app backend, automatic device discovery and adaptive CPU/GPU/NPU scheduling remain unimplemented. See [Android Implementation](ANDROID_IMPLEMENTATION.md) and [Final Decisions](DECISIONS.md).

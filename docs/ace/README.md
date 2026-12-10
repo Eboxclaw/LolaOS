@@ -1,73 +1,51 @@
-# LOLA ACE
+# LOLA ACE documentation
 
-**Adaptive Cognitive Execution** — Android-first, local-first AI application and execution runtime.
+**ACE — Adaptive Cognitive Execution** is the Android-first, local-first product and runtime.
 
-This directory is the canonical home for the LOLA ACE architecture. The existing root-level documentation describes the legacy LOLA trading product and remains preserved until a separately reviewed migration is approved.
+This is the canonical documentation index. Read the documents in the order below. Each active subject has one normative specification; implementation status is not duplicated across documents.
 
-## Product objective
+## Start here — required reading
 
-Build an Android application with a chat-first experience and a model library. The user can discover, download, verify, install, select and remove local models, then converse with them offline with streamed output and persistent conversation history.
+1. [Final Decisions](DECISIONS.md) — active ADRs and cross-cutting invariants.
+2. [Delivery Roadmap](../ROADMAP.md) — sequence, dependencies and exit evidence.
+3. [Runtime Architecture](ARCHITECTURE.md) — components, ownership, pipelines and host policy.
+4. [Inference Contract](INFERENCE_CONTRACT.md) — model/session API, typed Decision results, streaming, cancellation and conformance.
+5. [Model and Audio Strategy](MODEL_AND_AUDIO_STRATEGY.md) — selected checkpoints, roles, artifact requirements and speech boundary.
+6. [Android Implementation and Validation](ANDROID_IMPLEMENTATION.md) — the single source for app code status, model manager, reference backend, lifecycle and device acceptance.
 
-The first vertical slice is **LFM3-1.7B text streaming** on a Google Pixel 8 Pro (Tensor G3). This is a proof of concept, not a claim that the current repository already runs this model on Android.
+## Specialist specifications
 
-## Canonical documents
+- [Compute Placement](COMPUTE_PLACEMENT.md) — CPU/GPU/NPU eligibility, scheduling policy and benchmark matrix.
+- [LOLA Native Inference](NATIVE_INFERENCE.md) — independent engine scope, phases and replacement gates.
+- [ADR-043: Memory, Skills and Workflow Graphs](ADR-043-MEMORY-SKILLS-WORKFLOW-GRAPHS.md) — the single detailed specification for this subsystem.
+- [Brand Identity](BRAND_IDENTITY.md) — canonical logo, mascot and asset handling.
 
-- [Device testing](DEVICE_TESTING.md) — install the rolling signed APK on a real phone and run the A5 protocol.
-- [Brand identity](BRAND_IDENTITY.md) — official LOLA logo and mascot usage.
-- [Architecture](ARCHITECTURE.md) — runtime components, ownership and execution paths.
-- [Inference contract](INFERENCE_CONTRACT.md) — backend-neutral API, streaming, state and cancellation.
-- [Native Inference](NATIVE_INFERENCE.md) — LOLA Native Inference engineering track: three-engine strategy, LFM3 targets, benchmark programme, acceptance criteria (ADR-044).
-- [ADR-043](ADR-043-MEMORY-SKILLS-WORKFLOW-GRAPHS.md) — memory, embeddings/RAG, Agent Skills and typed workflow graphs.
-- [Android POC](ANDROID_POC.md) — app modules, screens, offline acceptance.
-- [Model lifecycle](MODEL_LIFECYCLE.md) — catalogue, downloads, verification, installation and deletion.
+## Evidence and historical research
 
-## Locked direction
+- [Emulator Benchmark v1](BENCHMARK_RECORD_EMULATOR_V1.md) — dated emulator-only measurements; not physical-device performance.
+- [Documentation Audit](DOCUMENTATION_AUDIT.md) — source-of-truth map, historical inventory and known contradictions.
+- [Dual-Pipeline Research Digest](DUAL_PIPELINE_RESEARCH.md) — archived research; not a current d1 protocol or implementation specification.
 
-1. Android is the first product surface; the phone is the execution device.
-2. Decision and Streaming are separate pipelines from the beginning. They may share an event/state ledger, but neither blocks the other's lifecycle.
-3. The execution paradigm is selectable by policy: direct/reflex, FSM, DAG, HTN, GOAP, bounded ReAct, search/deliberation and recovery/reflection.
-4. Routing, permissions, budgets and side-effect authorization remain host-owned and deterministic.
-5. The first visible feature is local chat, not a complex autonomous agent.
-6. LFM3 is the in-scope model family for this project vertical.
-7. GGUF and ONNX are accepted interchange/import paths; no proprietary weight format is required of model authors.
-8. The native engine must earn adoption through correctness and same-device benchmarks against reference runtimes.
+## Current implementation snapshot
 
-## Current implementation status
+| Area | Truth |
+|---|---|
+| Android app | Kotlin / Jetpack Compose |
+| Runnable model | LFM3-1.7B Q4_K_M GGUF |
+| Android inference | llama.cpp b11960, CPU-only, text generation |
+| Rust ACE contracts | Present; not yet bridged into Android |
+| d1-2B | Selected Decision target; not integrated |
+| LFM3-Audio-2B | Optional speech target; not integrated |
+| Physical Pixel 8 Pro | Not yet validated |
+| LOLA Native Inference | Not yet the app backend |
+| Automatic CPU/GPU/NPU scheduler | Not implemented |
 
-Implemented in Rust:
-- `ace-core`: initial run lifecycle, cancellation and host-owned usage-budget primitives.
-- `ace-inference`: backend-neutral model/session/generation contract and ordered streaming chunk types.
-- `ace-models`: schema-versioned catalogue validation, immutable artifact revision checks, streaming SHA-256 verification and lifecycle state transitions.
+## Rules for documentation changes
 
-Implemented Android application:
-- Kotlin launcher activity and Jetpack Compose navigation for Conversas, Modelos and Diagnóstico;
-- reads the canonical `models/catalog.v1.json` asset;
-- resumable private model downloads, SHA-256 verification and atomic installation;
-- backend-neutral Kotlin inference contract;
-- pinned CPU-only ARM64 llama.cpp reference adapter with `llama-common` Jinja chat rendering;
-- independent native context/sampler per session and Kotlin token streaming;
-- chat UI connected to real inference calls, with host-enforced output limits and cancellation;
-- private SQLite conversation storage, multiple conversations, local history selection and partial-response persistence.
-
-Not yet validated:
-- physical-device (Pixel 8 Pro) inference, PSS, thermal and low-memory behaviour — the emulator baseline ([BENCHMARK_RECORD_EMULATOR_V1](BENCHMARK_RECORD_EMULATOR_V1.md)) is not device truth;
-- emulator-validated already (2026-11-22, see the record): in-app download with real network-loss resume, SHA-256 install, golden pt-BR outputs with seed-42 byte-reproducibility, native TTFT/prefill/decode readings, cancellation with partial persistence, airplane-mode chat, restart persistence;
-- incremental KV-cache reuse, foreground download guarantees and Kotlin↔Rust bridge;
-- physical-device context budgeting, history compaction and conversation deletion UI;
-- LOLA Native Engine implementation.
-
-See [Android reference backend](ANDROID_REFERENCE_BACKEND.md) and [Android implementation status](ANDROID_IMPLEMENTATION.md) for details.
-
-Implementation readiness must be established by passing CI, device tests, golden outputs and measured performance. A document, type contract or state machine is not evidence that a model can already be downloaded or run.
-
-
-## Foundational intelligence layer — proposed in ADR-043
-
-ACE will keep memory, skills and workflows as separate, composable foundations:
-
-- Memory owns provenance-aware storage, lifecycle, lexical/structured retrieval and optional vector retrieval.
-- Skills follow the Agent Skills open standard and describe reusable capabilities; they do not grant permissions or execute arbitrary code.
-- Workflow Graphs are typed, versioned plans. Decision validates and schedules them; Streaming runs generation nodes and streams output.
-- TurboQuant and FlashMem remain research candidates behind replaceable interfaces and evidence gates.
-
-This ADR is proposed; these capabilities are not yet claimed as implemented in the ACE runtime.
+- Final decisions belong in [Final Decisions](DECISIONS.md).
+- Each technical subject has one normative specification.
+- The roadmap links to specifications instead of repeating their full details.
+- Android implementation facts belong in [Android Implementation and Validation](ANDROID_IMPLEMENTATION.md).
+- Dated measurements belong in benchmark records.
+- Historical research must be labelled and must not silently override an adopted decision.
+- Distinguish **implemented**, **tested — emulator**, **tested — device**, **selected target**, **proposed**, **research** and **historical**.

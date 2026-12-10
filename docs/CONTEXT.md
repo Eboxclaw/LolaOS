@@ -1,5 +1,8 @@
 # LOLA Context — Discipline, Skills, Personality, Improvement
 
+> **Historical / legacy document (2026-12-10).** This file records the earlier trading-oriented LOLA design. It is retained for provenance and possible research reuse, but it is not the active LOLA ACE product specification. Use [`docs/ace/README.md`](ace/README.md), [`docs/ROADMAP.md`](ROADMAP.md) and [`docs/ace/DOCUMENTATION_AUDIT.md`](ace/DOCUMENTATION_AUDIT.md) as the current project references. Do not implement its assumptions without a fresh ACE review and explicit decision.
+
+
 Companion to `docs/HARNESS.md` + `docs/MEMORY.md`. ADR-028..032.
 The owner's rule, verbatim in spirit: **do not load everything into the
 agent — give it fast ways to search** (graph, DB, parsing, decision-model

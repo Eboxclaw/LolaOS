@@ -1,5 +1,8 @@
 # LOLA Optimizations — the benchmark-gated fruit list
 
+> **Historical / legacy document (2026-12-10).** This file records the earlier trading-oriented LOLA design. It is retained for provenance and possible research reuse, but it is not the active LOLA ACE product specification. Use [`docs/ace/README.md`](ace/README.md), [`docs/ROADMAP.md`](ROADMAP.md) and [`docs/ace/DOCUMENTATION_AUDIT.md`](ace/DOCUMENTATION_AUDIT.md) as the current project references. Do not implement its assumptions without a fresh ACE review and explicit decision.
+
+
 ADR-038. Rule: **no optimization lands without its gate.** Gates are not
 always speed — quality, memory, energy, TTFT and correctness gates are
 first-class. Research round 2026-11-15 (sources + measured micro-benchmarks
