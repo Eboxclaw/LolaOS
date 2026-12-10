@@ -14,6 +14,7 @@ The initial contract should expose a small set of explicit operations:
 - `load_model(model_id, LoadOptions) -> ModelHandle`
 - `unload_model(model_handle) -> UnloadReport`
 - `create_session(model_handle, SessionOptions) -> InferenceSession`
+- `decision_readout(session, state, questions) -> TypedDecisionResult` — target operation for d1-style typed answers; not yet implemented by the Android backend.
 - `prefill(session, input) -> PrefillReport`
 - `generate(session, GenerationOptions, sink) -> GenerationResult`
 - `cancel(run_id) -> CancelResult`
@@ -87,7 +88,7 @@ A backend must reject unsupported graphs rather than silently produce partial or
 
 Keep at least one known-good reference path during native development. The reference path validates model loading, chat template, tokenization, output correctness and baseline performance. The LOLA Native Engine is promoted only after golden tests, cache/session tests and device benchmarks pass.
 
-Do not treat llama.cpp, ONNX Runtime or LiteRT as the LOLA architecture. They are potential reference or backend implementations. GGUF and ONNX are model interchange/artifact paths, not inference engines.
+Do not treat llama.cpp, ONNX Runtime or LiteRT as the LOLA architecture. They are potential reference or backend implementations. GGUF is the current Android artifact format, not an inference engine. ONNX remains a future importer/backend candidate until an end-to-end Android path exists.
 
 ## 8. Required conformance tests
 
