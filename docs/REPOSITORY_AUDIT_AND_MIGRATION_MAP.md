@@ -1,5 +1,8 @@
 # Repository audit and LOLA ACE migration map
 
+> **Historical / legacy document (2026-12-10).** This file records the earlier trading-oriented LOLA design. It is retained for provenance and possible research reuse, but it is not the active LOLA ACE product specification. Use [`docs/ace/README.md`](ace/README.md), [`docs/ROADMAP.md`](ROADMAP.md) and [`docs/ace/DOCUMENTATION_AUDIT.md`](ace/DOCUMENTATION_AUDIT.md) as the current project references. Do not implement its assumptions without a fresh ACE review and explicit decision.
+
+
 **Audit date:** 2026-11-19  
 **Audited ref:** `main`  
 **Target:** LOLA ACE — Android-first local AI application and native LFM3 inference engine  
