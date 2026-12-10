@@ -1,203 +1,110 @@
-# LOLA Native Inference — engineering track
+# LOLA Native Inference — engineering specification
 
-**Status:** committed roadmap track (ADR-044). **Scope:** LOLA ACE inference
-architecture, LFM3 optimisation, Android. **Target device:** Google Pixel 8
-Pro (Tensor G3). **Initial model:** Liquid AI LFM3-1.7B.
+**Status:** adopted strategic direction (ADR-044); implementation is in progress. This document governs the independent inference-engine work. It does not claim that the engine is integrated into the Android app or that it outperforms the current reference backend.
 
-This document establishes LOLA Native Inference — our own execution engine —
-as a first-class engineering track and a fixed architectural direction. It is
-a planning commitment, not a claim of delivered performance: the long-term
-objective is direct control over model execution, memory, hardware
-scheduling and streaming, with LFM3 as the first deeply optimised family and
-independent runtimes as measurable reference points.
+## 1. Objective
 
-No existing backend is removed or rewritten by this document. Implementation
-follows the phases below through the normal review process.
+Build an in-process, Android-capable native inference engine with direct control over model loading, execution graph, recurrent state, attention/KV state, quantisation, memory and streaming. Specialise first in Liquid AI LFM3 rather than attempting to become a universal model runtime.
 
-## 1. Strategic decision
+The engine is a backend behind the ACE inference contract. It does not own UI, product policy, tool permissions or Decision/Streaming routing.
 
-LOLA develops its own native inference engine. The objective is **not** to
-wrap, fork, or permanently depend on llama.cpp or LiteRT-LM; both serve as
-independent reference implementations and performance benchmarks against
-which LOLA Native Inference is evaluated. The engine specialises first in
-Liquid AI LFM3 models and Android hardware rather than aiming to be a
-generic transformer runtime.
+## 2. Engine roles
 
-## 2. Three-engine strategy
-
-| Engine | Role | Strategic position |
-|---|---|---|
-| **LOLA Native Inference** | our own engine | primary development target |
-| **llama.cpp / GGML** | mature reference | benchmark + research baseline; the currently shipped app backend |
-| **LiteRT-LM** | Android-oriented compiled runtime | benchmark and accelerator reference only |
-
-- The existing llama.cpp implementation remains functional for the whole
-  development period (it is the app's working backend and the recorded
-  emulator baseline's subject).
-- LiteRT-LM is investigated and integrated **as a benchmark backend only
-  where useful** — never a mandatory dependency.
-- Working implementations are never replaced prematurely; replacement is
-  gated by the acceptance criteria in §8.
-
-## 3. Technical direction
-
-Design around LFM3's actual computational architecture — tri-hybrid
-(gated short convolution, sliding-window attention, global attention) —
-not around a generic transformer runtime first. Research, design and
-progressively implement:
-
-- **Execution graph** — model-aware execution planning and operator scheduling.
-- **Short convolution** — dedicated kernels, efficient state handling.
-- **Attention** — optimised execution and KV-cache management.
-- **Quantisation** — native quantised ops, no unnecessary dequantisation
-  (must climb the ADR-040 ladder and pass its SB gates).
-- **Memory** — explicit allocation, reuse, bounded working sets,
-  memory-pressure handling (Android 17 anon-RSS budget per MOBILE_FIRST).
-- **ARM64 CPU** — NEON optimisations, hardware feature detection, runtime
-  kernel dispatch; the portable baseline, not a presumed winner for every
-  operation.
-- **GPU/NPU** — candidate paths selected per device, model and workload
-  phase after exact operator coverage, correctness and measured end-to-end
-  wins; no global processor ranking.
-- **Compute placement** — ACE gives foreground Streaming responsiveness
-  priority, then assigns Decision work to the best validated non-conflicting
-  backend when useful. CPU, GPU and vendor accelerators remain interchangeable
-  candidates behind the backend boundary; there is no fixed pipeline-to-chip
-  mapping.
-- **Streaming** — low-latency token delivery, bounded buffering,
-  backpressure, cancellation.
-- **Sessions** — safe reuse of recurrent/convolutional and attention state.
-- **Android integration** — lifecycle, memory ownership, thermal and
-  battery awareness.
-
-Every performance decision is supported by physical-device measurements.
-
-## 4. Architecture boundaries
-
-Preserve the ACE separation (ARCHITECTURE.md):
-
-- **Kotlin** — app, UI, lifecycle, platform integration.
-- **Rust** — ACE orchestration, execution policies, session coordination,
-  budgets, backend abstraction.
-- **C++** — native inference kernels and low-level execution components
-  *where appropriate* (note: the engine lab today is Rust-first;
-  C++ is admitted only where a measured need exists — reconciliation in
-  ADR-044).
-
-The engine integrates through the existing ACE inference contracts. The UI
-and Decision pipeline never depend on a concrete backend. The
-backend-independent interface covers model loading, sessions, generation,
-streaming, cancellation, capabilities and metrics. LFM3-specific
-optimisations live inside the native backend and its specialised components,
-never in the general ACE contract.
-
-## 5. Model strategy
-
-The native inference track must not treat all model roles as one generic decoder:
-
-- **Streaming target:** LFM3-1.7B (the only model currently pinned in the Android catalogue).
-- **Decision target:** d1-2B, selected by ADR-046. It is a separate typed-decision checkpoint, not a chat generator and not interchangeable with LFM3-1.7B. Its readout protocol and supported answer types need a dedicated backend path.
-- **Optional speech specialist:** LFM3-Audio-2B, selected for investigation by ADR-047. It needs audio encoder/projector and LiquidCodec handling; it is not part of the current text POC.
-- **Deferred:** d1-Omni-2B and LFM3-Omni-2B. Do not introduce an Omni pair merely to obtain speech input/output.
-
-Each checkpoint has independent artifact, tokenizer, modality, quantization, runtime and memory requirements. Support for LFM3-1.7B never implies support for d1-2B or LFM3-Audio-2B. The native engine must pass per-model golden tests and same-device acceptance gates. See [MODEL_AND_AUDIO_STRATEGY](MODEL_AND_AUDIO_STRATEGY.md).
-
-## 6. Benchmark programme
-
-Reproducible physical-device benchmark comparing all available engines on
-the Pixel 8 Pro. Identical across engines: model revision/weights,
-quantisation format and level, prompt templates and inputs, context lengths,
-sampling parameters, generation limits, device conditions and thermal
-starting state.
-
-Measure: model-load time · TTFT · prefill tok/s · decode tok/s · inter-token
-latency · peak PSS · state/cache memory · thermal degradation · battery ·
-cancellation latency · session continuation correctness · streaming
-correctness · decision quality/calibration · cross-pipeline interference.
-CPU and GPU are measured separately where supported; NPU only where the
-exact operators and model path are supported.
-
-The placement experiment is paired, not a one-model leaderboard:
-
-- CPU Streaming + CPU Decision is the portable baseline.
-- CPU Streaming + GPU Decision and GPU Streaming + CPU Decision test split
-  placement where both model paths are supported.
-- GPU + GPU tests whether sharing the same accelerator is better than
-  splitting, including contention and safe serialization.
-- NPU combinations are added only for exact, compiled and correctness-tested
-  model paths on the target device.
-- Run both sequential turns (Decision then Streaming) and Decision events
-  arriving during active Streaming. Do not claim a concurrency benefit from
-  isolated per-model timings.
-- Separate Decision readout, Streaming prefill and Streaming decode results;
-  the fastest backend can differ by phase.
-
-Every row records device/SoC, Android build, runtime and driver versions,
-model revision/hash, quantization, context and prompt shape, execution
-partition/fallback, warm/cold state, thermal starting point and repeated
-p50/p95 results. The chosen policy is based on total interaction latency,
-quality, memory and energy—not the fastest isolated kernel.
-
-**Emulator measurements remain classified as plumbing and functional
-validation, never physical-device performance evidence** (the standing rule
-of BENCHMARK_RECORD_EMULATOR_V1.md).
-
-## 7. Development phases
-
-| Phase | Content |
+| Runtime | Role |
 |---|---|
-| **N0 — Architecture & research** | audit the existing implementations and contracts; map LFM3's operations; identify the minimum native execution path; study llama.cpp and LiteRT-LM for relevant optimisations; establish correctness requirements and benchmark methodology; document without disrupting current functionality |
-| **N1 — Native engine foundation** | native runtime and backend boundary; model loading and metadata validation; tensor and memory management; operator interfaces and scheduling; minimal LFM3 inference path |
-| **N2 — LFM3 performance engineering** | short-convolution and attention optimisation; quantised kernels; recurrent and KV state management; ARM64 kernel dispatch; profile and eliminate memory/scheduling bottlenecks |
-| **N3 — ACE integration** | connect through the existing inference contract; sessions, streaming, cancellation; validate Decision/Streaming separation; lifecycle, concurrency, recovery |
-| **N4 — Comparative optimisation** | identical workloads across LOLA Native / llama.cpp / LiteRT-LM; profiling-driven optimisation; reproducible physical-device records; publish benchmark records |
+| LOLA Native Inference | Strategic engine under development |
+| llama.cpp / GGML | Current Android reference backend, correctness oracle and benchmark baseline |
+| LiteRT-LM | Optional Android runtime/accelerator comparison; not a mandatory dependency |
 
-Dependencies and sequencing: N0 feeds the engine lab's existing assets
-(own GGUF reader, K0–K4 kernels, S2 oracle harness, SB quality gates — see
-ENGINE.md/BENCHMARKS.md); N3 depends on N1–N2 plus the ACE contract
-stability; N4 depends on all three engines running the §6 protocol. The
-Phase-A audit must reconcile with the lab's slice/fruit spine rather than
-duplicating it.
+Do not remove the working reference backend until the native engine passes the acceptance gates in this document and [Inference Contract](INFERENCE_CONTRACT.md).
 
-## 8. Acceptance criteria
+## 3. Technical scope
 
-LOLA Native Inference does **not** replace the reference backend merely by
-executing a model. Replacement requires all of:
+The first deeply supported family is LFM3. The implementation must account for its actual hybrid architecture, including gated short-convolution state, sliding-window attention and global attention.
 
-1. Correct LFM3 model execution.
-2. Validated output and streaming behaviour (golden set + SB gates).
-3. Correct recurrent and attention state handling.
-4. Reliable cancellation and session lifecycle.
-5. Stable operation under Android memory pressure.
-6. Reproducible physical-device benchmarks.
-7. Documented performance comparisons against both reference engines.
-8. No regressions in ACE contracts or application behaviour.
+Engineering areas:
+- model/artifact inspection and validated loading;
+- execution graph and operator scheduling;
+- ARM64 CPU kernels and runtime feature dispatch;
+- short-convolution and recurrent-state handling;
+- attention and KV-cache management;
+- quantised operators and measured memory/quality trade-offs;
+- explicit allocation, scratch reuse and Android memory-pressure recovery;
+- ordered streaming, backpressure and cancellation;
+- session isolation and safe load/unload lifecycle.
 
-Performance superiority is a target, not an assumption; any claim names the
-tested model, quantisation, hardware, workload and metrics.
+GPU and NPU are candidate backends only where exact model/operator paths pass correctness, stability and same-device performance gates. The detailed allocation policy is [Compute Placement](COMPUTE_PLACEMENT.md).
 
-## 9. Explicit constraints
+## 4. Language and integration boundaries
 
-- No llama.cpp fork as a substitute for building our engine.
-- LiteRT-LM never a mandatory runtime dependency.
-- No rewrite of the working backend before the native engine is validated.
-- No UI/application coupling to a backend; no ACE coupling to LFM3 tensor
-  operations.
-- No correctness, memory-safety or session-consistency sacrifice for
-  benchmark gains.
-- No unsupported GPU/NPU assumptions.
-- Existing ADRs, contracts, implementation history and working
-  functionality are preserved; conflicts are flagged, not silently
-  overridden (see ADR-044 for the reconciliation list).
+- **Kotlin:** Android UI, app lifecycle, permissions, downloads, storage and platform APIs.
+- **Rust:** ACE orchestration, execution policy, budgets, session coordination and backend abstraction.
+- **Native kernels:** Rust-first. C++ is permitted only where a specific low-level need is demonstrated by profiling and its FFI/maintenance cost is justified.
+- **FFI:** narrow, versioned, coarse-grained boundary with explicit ownership, error and cancellation semantics. Do not make a per-scalar-token FFI call if bounded event batches are sufficient.
 
-## 10. Relationship to existing work
+The engine must integrate through the backend-neutral ACE inference contract. Model-specific kernels stay inside the engine, not in the general ACE API.
 
-- The **engine lab** (`crates/lola-*`) is the research bench this track
-  builds from; nothing there is deleted or bypassed.
-- The **reference backend** (llama.cpp `b11960`, pinned) and its emulator
-  baseline remain the app's runtime until §8 is fully satisfied.
-- The **hardware truth run** (ROADMAP A5) provides the reference engine's
-  device numbers that §6 comparisons require.
-- Cross-references: ADR-042 (ACE-first policy this track executes),
-  ADR-040 (quantisation ladder), ADR-027 (stack), ENGINE.md, LIQUID.md,
-  MOBILE_FIRST.md.
+## 5. Model boundaries
+
+The initial target profile is:
+- LFM3-1.7B for Streaming;
+- d1-2B as a separate typed Decision-model target;
+- LFM3-Audio-2B as an optional future speech specialist.
+
+These models do not share an assumed generic decoder interface. d1 requires a native typed-answer readout path; LFM3-Audio requires audio encoder/projector and LiquidCodec handling. Neither is currently integrated into the Android app. Do not infer d1 or audio support from LFM3 text support.
+
+See [Final Decisions](DECISIONS.md) and [Model and Audio Strategy](MODEL_AND_AUDIO_STRATEGY.md) for the canonical model profile and artifact gates.
+
+## 6. Development sequence
+
+| Phase | Deliverable | Exit evidence |
+|---|---|---|
+| N0 — Audit and specification | Map LFM3 operations, current code, reference behaviour and minimum native path | Reviewed operation/state map and golden fixtures |
+| N1 — Engine foundation | Runtime, model metadata validation, tensor/memory management, operator interfaces, minimal LFM3 path | Reproducible model load and golden generation |
+| N2 — LFM3 correctness and performance | Convolution, attention, quantised ops, cache/state management and ARM64 dispatch | Per-operation correctness and resource measurements |
+| N3 — ACE integration | Backend adapter, sessions, streaming, cancellation, lifecycle and recovery | Android end-to-end app path through ACE contracts |
+| N4 — Comparative optimisation | Identical workloads across native and reference runtimes | Reproducible physical-device benchmark record |
+
+Existing engine-lab assets may be reused after audit. Their presence does not make them production-ready or automatically part of the Android runtime. Preserve working app behaviour while migrating.
+
+## 7. Benchmark and acceptance gates
+
+Compare on the same physical device, model revision/hash, quantisation, prompt/template, context, sampling, output budget and thermal starting condition. Record backend/driver versions and actual operator partition/fallback.
+
+Measure:
+- output correctness and golden agreement;
+- model load time, TTFT, prefill and decode throughput;
+- inter-token latency p50/p95;
+- peak PSS/RSS, KV/convolution and scratch memory;
+- cancellation latency and session isolation;
+- low-memory recovery and sustained thermal behaviour;
+- energy where measurable;
+- interference with the other ACE pipeline.
+
+The native engine may replace the reference backend only after:
+1. correct LFM3 execution for the pinned artifact;
+2. golden-output and numerical/quality gates pass;
+3. recurrent/convolution and attention state are correct and isolated;
+4. streaming, backpressure and cancellation pass;
+5. model/session lifecycle and low-memory recovery are stable;
+6. physical-device performance is measured reproducibly;
+7. comparison against the reference backend is documented;
+8. no regression occurs in ACE contracts or app behaviour.
+
+Performance superiority is not assumed. Any claim must name the tested artifact, quantisation, device, runtime, workload and metrics.
+
+## 8. Explicit non-goals
+
+- No permanent llama.cpp fork or wrapper as the strategic engine.
+- No mandatory LiteRT-LM dependency.
+- No premature removal of the current reference backend.
+- No C++ orchestration layer alongside Rust.
+- No generic-model compatibility claim based on LFM3 support.
+- No unsupported GPU/NPU path or assumed accelerator advantage.
+- No sacrifice of correctness, state isolation, memory safety or cancellation for benchmark gains.
+
+## 9. Current implementation truth
+
+The Android app currently runs LFM3-1.7B text generation through the pinned llama.cpp b11960 CPU reference backend. Rust ACE contracts and engine-lab work exist, but LOLA Native Inference has not replaced the app backend. Physical Pixel 8 Pro performance remains unmeasured.
+
+See [Android Implementation](ANDROID_IMPLEMENTATION.md) for app status and [Device benchmark record](BENCHMARK_RECORD_EMULATOR_V1.md) for the emulator-only evidence.
