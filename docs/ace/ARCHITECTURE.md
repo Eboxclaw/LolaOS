@@ -137,14 +137,18 @@ The advertised model context length is not the same as a feasible phone context.
 - Use a narrow, versioned FFI boundary with explicit ownership, errors and cancellation. UniFFI is a candidate for Kotlin↔Rust; validate generated bindings and Android ABI packaging in the POC.
 - Avoid unnecessary cross-language calls in token hot paths.
 
-## 9. Performance and compute-placement policy
+## 9. Inference and compute policy
 
-No backend is declared superior by processor label, model file format or one isolated benchmark. Compare on the same device, model checkpoint, quantization class, prompt, context, generation length and thermal conditions. Placement is selected per model and workload phase (Decision readout, Streaming prefill or Streaming decode), not by a universal CPU/GPU/NPU ranking.
+The architecture-level invariants are:
+- backend contracts expose capabilities, errors, cancellation and diagnostics without leaking backend-specific types into Kotlin;
+- each session owns its mutable inference state;
+- actual execution placement and CPU fallback must be observable;
+- CPU is the portable baseline; GPU/NPU are eligible only for validated model/operator paths;
+- foreground Streaming responsiveness is protected while required Decision work still meets its deadline;
+- no live-session migration is assumed.
 
-Measure TTFT p50/p95, prefill tokens/s, decode tokens/s, inter-token latency, peak RSS/PSS, model load time, energy/temperature where measurable, cancellation latency, session interference and output correctness. Correctness and supported-operator coverage are hard eligibility gates; latency alone cannot qualify a backend.
+The normative interface and conformance requirements live in [Inference Contract](INFERENCE_CONTRACT.md). The detailed placement policy and benchmark matrix live in [Compute Placement](COMPUTE_PLACEMENT.md). Do not duplicate those specifications here.
 
-ARM64 CPU remains the portable baseline and first native implementation target. GPU and NPU are candidate execution paths, enabled only for model/operator combinations that pass correctness, stability and same-device end-to-end benchmarks. A faster isolated decision call is not a win if it steals time from foreground token delivery, increases total turn latency or causes memory/thermal regressions.
+## 10. Current implementation boundary
 
-During foreground generation, Streaming has the responsiveness priority. A Decision call that is a prerequisite for the current turn must still meet its own deadline before generation begins; it must not be starved. For Decision work that arrives while generation is active, use a validated non-conflicting backend when that improves aggregate behaviour. Otherwise serialize work or share the backend at a safe boundary. “Second-best processor” is a useful intuition, not a fixed ranking rule: the best alternative depends on model compatibility, contention, memory residency, transfer cost and the measured end-to-end result.
-
-Choose placement before creating or loading the model session. Do not silently migrate a live session between CPU/GPU/NPU: convolution state, attention/KV state, scratch buffers and runtime handles may be backend-specific. A change of placement requires a supported state transfer or a safe session boundary and re-prefill.
+The architecture diagram describes the target ACE topology, not a fully integrated Android runtime. The Android app currently uses Kotlin/JNI llama.cpp text generation for LFM3-1.7B. Rust ACE contracts exist but are not yet bridged into the app. d1-2B, audio inference, LOLA Native Inference as an app backend, automatic device discovery and adaptive CPU/GPU/NPU scheduling remain unimplemented. See [Android Implementation](ANDROID_IMPLEMENTATION.md) and [Final Decisions](DECISIONS.md).
