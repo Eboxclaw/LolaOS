@@ -15,7 +15,7 @@ The baseline is therefore LFM3-1.7B + d1-2B. Audio is an optional specialist pat
 
 ## 2. Why d1-2B, not d1-Omni-2B
 
-Liquid AI describes d1-2B as a 1.92B-parameter decision model built on LFM3-VL-2B. It accepts text/JSON, images and video, and returns typed answers with probabilities in one forward pass without generating answer tokens. It is designed for routing, triage, classification, extraction, judging and visual inspection.
+Liquid AI describes d1-2B as a 1.92B-parameter decision model built on LFM3-VL-2B. It accepts text/JSON, images and video, and returns typed answers with probabilities in one forward pass without generating answer tokens. It is designed for routing, triage, classification, extraction, judging and visual inspection. An official Q4_K_M GGUF is published at about 1.1 GB; the model card advertises a 128K context, but notes that reliability falls on knowledge-heavy questions and beyond roughly 64K tokens of state. These are publisher specifications, not an Android context or memory guarantee.
 
 d1-Omni-2B is 2.17B parameters and adds audio input. It does not produce a transcript or speech. Liquid AI's published comparison reports d1-2B ahead on most text/decision benchmarks and better calibrated when audio input is not required. Long spoken passages also reduce d1-Omni's accuracy.
 
@@ -27,7 +27,7 @@ ACE's intended speech path can transcribe audio first and pass text to d1-2B. Th
 
 The current ACE Rust code contains a DecisionReadout port, a ContractDecisionReadout adapter and a generic `score_choices` operation. These are useful seams, not proof of d1 support.
 
-The d1 model's native output is a typed-answer protocol. A generic vector of choice scores is not a complete representation of all d1 answer types. The future contract must preserve, as supported by the selected runtime:
+The d1 model's native output is a typed-answer protocol. A generic vector of choice scores is not a complete representation of all d1 answer types. The official GGUF documentation for llama.cpp b11960 describes `noul`, `choice` and `score` questions; multiple-choice mode, extraction, estimates and boxes are not supported in that documented GGUF path yet. The future contract must preserve, as supported by the selected runtime:
 
 - question ID and answer type;
 - selected answer or typed value;
