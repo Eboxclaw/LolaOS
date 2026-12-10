@@ -1,3 +1,5 @@
+> **Status correction (2026-12-10):** this is a historical research digest, not a current d1 implementation specification. The generic `score_choices`/log-probability discussion below must not be mistaken for Liquid AI d1's complete native protocol. The selected target is d1-2B, whose native typed-answer semantics, supported answer types and llama.cpp b11960 limitations are documented in [MODEL_AND_AUDIO_STRATEGY](MODEL_AND_AUDIO_STRATEGY.md) and [INFERENCE_CONTRACT](INFERENCE_CONTRACT.md). The Android reference backend currently exposes text generation only; no d1 readout is wired into the app. Do not apply the provisional route thresholds as production calibration.
+
 # Dual-pipeline research digest — Decision readout & Streaming decode
 
 *Research round 2026-11-22 (two web-research passes feeding the dual
