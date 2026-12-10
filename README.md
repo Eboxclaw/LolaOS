@@ -30,3 +30,12 @@ The selected local model profile is **LFM3-1.7B for Streaming + d1-2B for typed 
 > A model card, GGUF artifact, contract, catalogue entry or successful compile does not prove end-to-end execution on Android.
 
 The former trading-oriented workspace and root-level documents are retained for historical provenance. They are not active ACE requirements unless explicitly re-adopted in [Final Decisions](docs/ace/DECISIONS.md).
+
+## Local validation
+
+```bash
+cd android && gradle :app:testDebugUnitTest :app:assembleDebug
+cargo test --all
+```
+
+Android and Rust validation are separate. Passing either build does not prove physical-device model execution.
