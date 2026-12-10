@@ -1,75 +1,73 @@
 # LOLA ACE
 
-**Adaptive Cognitive Execution** — Android-first, local-first AI application and execution runtime.
+**ACE — Adaptive Cognitive Execution** is an Android-first, local-first AI application and execution runtime.
 
-This directory is the canonical home for the LOLA ACE architecture. The existing root-level documentation describes the legacy LOLA trading product and remains preserved until a separately reviewed migration is approved.
+This directory is the canonical home for active LOLA ACE architecture, implementation status and acceptance criteria. The former trading-oriented root documents are historical references; see [DOCUMENTATION_AUDIT](DOCUMENTATION_AUDIT.md).
 
 ## Product objective
 
-Build an Android application with a chat-first experience and a model library. The user can discover, download, verify, install, select and remove local models, then converse with them offline with streamed output and persistent conversation history.
+Build a private, local Android application with a chat-first experience and a model library. Users can discover, download, verify, install, select and remove supported local model artifacts, then use them offline with streamed output and persistent conversation history.
 
-The first vertical slice is **LFM3-1.7B text streaming** on a Google Pixel 8 Pro (Tensor G3). This is a proof of concept, not a claim that the current repository already runs this model on Android.
+The current end-to-end app path is **LFM3-1.7B text generation** through the pinned llama.cpp CPU reference backend. Emulator validation exists; physical Pixel 8 Pro performance and thermal evidence remain open.
+
+## Selected model profile
+
+- **Streaming:** LFM3-1.7B — current text-generation model.
+- **Decision:** d1-2B — selected target for typed decisions over text; not yet integrated into the Android app.
+- **Speech specialist:** LFM3-Audio-2B — optional future ASR/TTS path; not yet integrated.
+- **LiquidCodec:** audio codec component used by the speech model path, not a standalone transcription or speech-synthesis model.
+- **d1-Omni-2B:** deferred; not needed when speech is transcribed before d1 receives the text.
+
+See [MODEL_AND_AUDIO_STRATEGY](MODEL_AND_AUDIO_STRATEGY.md) for model selection, runtime limitations and implementation gates.
 
 ## Canonical documents
 
-- [Device testing](DEVICE_TESTING.md) — install the rolling signed APK on a real phone and run the A5 protocol.
-- [Brand identity](BRAND_IDENTITY.md) — official LOLA logo and mascot usage.
+- [Documentation audit](DOCUMENTATION_AUDIT.md) — source-of-truth map and code-grounded findings.
+- [Model and audio strategy](MODEL_AND_AUDIO_STRATEGY.md) — LFM3, d1 and optional speech model profile.
 - [Architecture](ARCHITECTURE.md) — runtime components, ownership and execution paths.
-- [Compute placement](COMPUTE_PLACEMENT.md) — model/workload/device-specific CPU, GPU and accelerator allocation policy (ADR-045).
-- [Inference contract](INFERENCE_CONTRACT.md) — backend-neutral API, streaming, state and cancellation.
-- [Native Inference](NATIVE_INFERENCE.md) — LOLA Native Inference engineering track: three-engine strategy, LFM3 targets, benchmark programme, acceptance criteria (ADR-044).
-- [ADR-043](ADR-043-MEMORY-SKILLS-WORKFLOW-GRAPHS.md) — memory, embeddings/RAG, Agent Skills and typed workflow graphs.
-- [Android POC](ANDROID_POC.md) — app modules, screens, offline acceptance.
-- [Model lifecycle](MODEL_LIFECYCLE.md) — catalogue, downloads, verification, installation and deletion.
+- [Compute placement](COMPUTE_PLACEMENT.md) — workload/model/device-specific CPU, GPU and accelerator policy (ADR-045).
+- [Inference contract](INFERENCE_CONTRACT.md) — model/session APIs, streaming, typed Decision results, state and cancellation.
+- [Native Inference](NATIVE_INFERENCE.md) — LOLA Native Inference engineering track and acceptance criteria (ADR-044).
+- [ADR-043](ADR-043-MEMORY-SKILLS-WORKFLOW-GRAPHS.md) — memory, Agent Skills and typed workflow graphs; proposed architecture, not all implemented.
+- [Android POC](ANDROID_POC.md) — app screens and offline acceptance.
+- [Android implementation](ANDROID_IMPLEMENTATION.md) — current code-grounded status.
+- [Android reference backend](ANDROID_REFERENCE_BACKEND.md) — pinned llama.cpp path and limitations.
+- [Model lifecycle](MODEL_LIFECYCLE.md) — artifact lifecycle.
+- [Device testing](DEVICE_TESTING.md) — physical-device protocol.
+- [Emulator benchmark](BENCHMARK_RECORD_EMULATOR_V1.md) — emulator-only evidence, not phone performance.
 
-## Locked direction
+## Locked architecture direction
 
-1. Android is the first product surface; the phone is the execution device.
-2. Decision and Streaming are separate pipelines from the beginning. They may share an event/state ledger, but neither blocks the other's lifecycle.
-3. The execution paradigm is selectable by policy: direct/reflex, FSM, DAG, HTN, GOAP, bounded ReAct, search/deliberation and recovery/reflection.
-4. Routing, permissions, budgets and side-effect authorization remain host-owned and deterministic.
-5. The first visible feature is local chat, not a complex autonomous agent.
-6. LFM3 is the in-scope model family for this project vertical.
-7. GGUF and ONNX are accepted interchange/import paths; no proprietary weight format is required of model authors.
-8. The native engine must earn adoption through correctness and same-device benchmarks against reference runtimes.
-9. Compute placement is workload-, model- and device-specific. Streaming receives foreground responsiveness priority; Decision uses the best validated non-conflicting path, not a fixed CPU/GPU/NPU assignment.
+1. Android is the first product surface.
+2. Decision and Streaming are separate logical pipelines with independent lifecycles and state ownership.
+3. ACE host policy owns routing, execution budgets, permissions and side-effect authorization.
+4. LFM3-1.7B is the current Streaming model; d1-2B is the selected Decision target.
+5. Audio is an optional specialist path; it does not change the default text profile.
+6. Model capabilities, artifact identity and runtime support are explicit; GGUF is an artifact format, not an inference engine.
+7. CPU is the portable baseline. GPU/NPU placement is selected only from exact compatibility and same-device evidence.
+8. LOLA Native Inference must earn adoption through correctness and same-device benchmarks against reference runtimes.
 
 ## Current implementation status
 
-Implemented in Rust:
-- `ace-core`: initial run lifecycle, cancellation and host-owned usage-budget primitives.
-- `ace-inference`: backend-neutral model/session/generation contract and ordered streaming chunk types.
+**Implemented in Rust contracts:**
+- `ace-core`: run lifecycle, cancellation, host-owned budgets and initial Decision/Streaming orchestration ports.
+- `ace-inference`: backend-neutral model/session/generation contract, generic `score_choices` operation and pipeline adapters.
 - `ace-models`: schema-versioned catalogue validation, immutable artifact revision checks, streaming SHA-256 verification and lifecycle state transitions.
 
-Implemented Android application:
-- Kotlin launcher activity and Jetpack Compose navigation for Conversas, Modelos and Diagnóstico;
-- reads the canonical `models/catalog.v1.json` asset;
-- resumable private model downloads, SHA-256 verification and atomic installation;
-- backend-neutral Kotlin inference contract;
-- pinned CPU-only ARM64 llama.cpp reference adapter with `llama-common` Jinja chat rendering;
-- independent native context/sampler per session and Kotlin token streaming;
-- chat UI connected to real inference calls, with host-enforced output limits and cancellation;
-- private SQLite conversation storage, multiple conversations, local history selection and partial-response persistence.
+**Implemented in Android:**
+- Kotlin launcher and Jetpack Compose screens for conversations, models and diagnostics.
+- One canonical catalogue entry: pinned LFM3-1.7B Q4_K_M GGUF.
+- Resumable private model downloads, SHA-256 verification and atomic installation.
+- Backend-neutral Kotlin inference interface and pinned CPU-only ARM64 llama.cpp b11960 reference backend.
+- Independent native context/sampler per session, text token streaming, cancellation and diagnostics.
+- Private SQLite conversation storage and partial-response persistence.
 
-Not yet validated:
-- physical-device (Pixel 8 Pro) inference, PSS, thermal and low-memory behaviour — the emulator baseline ([BENCHMARK_RECORD_EMULATOR_V1](BENCHMARK_RECORD_EMULATOR_V1.md)) is not device truth;
-- emulator-validated already (2026-11-22, see the record): in-app download with real network-loss resume, SHA-256 install, golden pt-BR outputs with seed-42 byte-reproducibility, native TTFT/prefill/decode readings, cancellation with partial persistence, airplane-mode chat, restart persistence;
-- incremental KV-cache reuse, foreground download guarantees and Kotlin↔Rust bridge;
-- physical-device context budgeting, history compaction and conversation deletion UI;
-- LOLA Native Engine implementation.
+**Not implemented / not validated:**
+- Kotlin↔Rust bridge; Rust contracts are not yet the app's execution path.
+- d1-2B artifact catalogue entry, native d1 readout or Android Decision integration.
+- Audio model catalogue entry, microphone capture, audio preprocessing, ASR, TTS, projector/codec loading or playback.
+- Physical Pixel 8 Pro throughput, PSS, thermals, low-memory behaviour and sustained-use results.
+- LOLA Native Inference as the app's runtime backend.
+- Automatic multi-backend CPU/GPU/NPU scheduler.
 
-See [Android reference backend](ANDROID_REFERENCE_BACKEND.md) and [Android implementation status](ANDROID_IMPLEMENTATION.md) for details.
-
-Implementation readiness must be established by passing CI, device tests, golden outputs and measured performance. A document, type contract or state machine is not evidence that a model can already be downloaded or run.
-
-
-## Foundational intelligence layer — proposed in ADR-043
-
-ACE will keep memory, skills and workflows as separate, composable foundations:
-
-- Memory owns provenance-aware storage, lifecycle, lexical/structured retrieval and optional vector retrieval.
-- Skills follow the Agent Skills open standard and describe reusable capabilities; they do not grant permissions or execute arbitrary code.
-- Workflow Graphs are typed, versioned plans. Decision validates and schedules them; Streaming runs generation nodes and streams output.
-- TurboQuant and FlashMem remain research candidates behind replaceable interfaces and evidence gates.
-
-This ADR is proposed; these capabilities are not yet claimed as implemented in the ACE runtime.
+A successful build, model card, GGUF artifact or upstream CLI example does not prove Android end-to-end support.
