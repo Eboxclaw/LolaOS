@@ -41,3 +41,13 @@ A successful native build proves that the Android library compiles, not that a p
 4. Verify streamed output, cancellation, repeat generation, unload/reload and deletion protection.
 5. Measure TTFT, prefill, decode tokens/s, peak PSS and thermal state before enabling any acceleration.
 6. Only then introduce the Kotlin↔Rust bridge and replace the reference backend with LOLA Native Engine.
+
+## Model and modality boundary (2026-12-10)
+
+- The only model in the Android catalogue is LFM3-1.7B Q4_K_M. The current JNI/backend path is text generation only.
+- d1-2B is the selected Decision-model target, but no d1 artifact, native System-One readout or Android Decision session is integrated. The Rust Decision ports/adapters are generic contract code and do not mean the Android backend can run d1.
+- LFM3-Audio-2B is an optional future ASR/TTS specialist. The Android app does not currently capture microphone audio, load an audio projector/codec, run ASR/TTS or play generated speech.
+- LiquidCodec is a codec component within the LFM3-Audio path; it is not a standalone STT/TTS model.
+- d1-Omni-2B is not part of the selected initial profile. The planned voice path is LFM3-Audio-2B → transcript → d1-2B when useful → LFM3-1.7B response → optional LFM3-Audio-2B TTS.
+
+See [MODEL_AND_AUDIO_STRATEGY](MODEL_AND_AUDIO_STRATEGY.md). These are target decisions and proposed slices, not delivered capabilities.
