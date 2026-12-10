@@ -25,13 +25,15 @@ A wrong SHA-256 causes the partial artifact to be discarded. HTTP, range, disk-s
 - The transfer executor is process-local. It does not guarantee a download continues when Android kills the process or the user force-stops the app. The partial file is resumable after the app is reopened. A foreground service / WorkManager policy is a separate follow-up.
 - No retry scheduler, network constraint policy, notification UI or persisted byte-progress events yet.
 - Only GGUF is accepted by this first Android download path; ONNX remains a catalogue format only.
-- No end-to-end network server test or Pixel installation test is claimed by the unit tests. The unit tests cover catalogue pinning policy and HTTP range parsing.
-- The Android downloader and the Rust `ace-models::verify_reader` currently implement the same SHA-256 contract independently; the Android layer is not yet calling the Rust crate through FFI.
-- A downloaded and verified GGUF file is not proof that the current inference backend can load LFM3. The app still has no inference backend or chat generation.
+- No end-to-end Pixel installation/download test is claimed by unit tests. The emulator benchmark records a successful transfer/resume/hash/install path; physical-device download behaviour remains untested.
+- The Android downloader and Rust `ace-models::verify_reader` implement the SHA-256 contract independently; the Android layer is not yet calling the Rust crate through FFI.
+- The Android catalogue contains only LFM3-1.7B Q4_K_M. d1-2B and LFM3-Audio-2B are not registered or integrated.
+- A verified GGUF file does not prove that the Android JNI backend supports its model protocol or modality. Current JNI generation is text-only; d1 readout and audio input/output are separate implementation tasks.
 
 ## Next steps
 
-1. Make the Android transfer restart-safe and background-aware with an explicit foreground download service or WorkManager design.
-2. Add a device test that downloads the pinned public artifact, cancels, resumes, checks SHA-256 and deletes it on a Pixel 8 Pro.
-3. Persist conversations and model metadata with a small local database.
-4. Connect a reference LFM3 backend, then introduce the Kotlin↔Rust bridge.
+1. Add restart-safe/background-aware transfer policy with explicit WorkManager or foreground-service design.
+2. Run physical-device download, cancel, resume, hash, install and delete tests on Pixel 8 Pro.
+3. Pin d1-2B and LFM3-Audio-2B artifacts before adding catalogue entries.
+4. Implement and validate d1 typed readout and audio projector/ASR/TTS paths through explicit native APIs.
+5. Unify Android and Rust contracts through the Kotlin↔Rust bridge.
