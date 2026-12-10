@@ -1,5 +1,8 @@
 # LOLA Memory — Storage, Knowledge Graph, Retrieval (v2)
 
+> **Historical / legacy document (2026-12-10).** This file records the earlier trading-oriented LOLA design. It is retained for provenance and possible research reuse, but it is not the active LOLA ACE product specification. Use [`docs/ace/README.md`](ace/README.md), [`docs/ROADMAP.md`](ROADMAP.md) and [`docs/ace/DOCUMENTATION_AUDIT.md`](ace/DOCUMENTATION_AUDIT.md) as the current project references. Do not implement its assumptions without a fresh ACE review and explicit decision.
+
+
 Companion to `docs/HARNESS.md`. Crate: `lola-memory`. Schema of record:
 `migrations/0001_init.sql` + `migrations/0002_omni_sessions.sql`.
 
