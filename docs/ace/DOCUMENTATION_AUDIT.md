@@ -1,85 +1,76 @@
-# LOLA ACE documentation audit
+# LOLA ACE — documentation governance and audit
 
-**Audit baseline:** repository main at `c85b85a7680a6c305b871f54507da4261d02c7f2`, plus the open ADR-045 documentation branch.  
-**Purpose:** establish one active source of truth and prevent historical trading research, proposed designs and current implementation from being conflated.
+**Audit target:** `docs/adr-045-adaptive-compute-placement` after the documentation consolidation commits.  
+**Purpose:** define the source of truth, prevent duplicate specifications and separate decisions from implementation evidence.
 
-## 1. Canonical active documents
+## 1. Canonical source of truth
 
-| Document | Authority | What it may claim |
+| Subject | Normative document | Must not be duplicated in |
 |---|---|---|
-| [ACE README](README.md) | Product scope and current status | Only verified implementation and explicitly labelled decisions |
-| [Architecture](ARCHITECTURE.md) | Component boundaries and ownership | Target architecture, with implementation status stated separately |
-| [Inference contract](INFERENCE_CONTRACT.md) | Model/session/backend API | Implemented contract versus proposed extension |
-| [Compute placement](COMPUTE_PLACEMENT.md) | CPU/GPU/NPU selection policy | Policy only; no scheduler/accelerator claims without implementation |
-| [Model and audio strategy](MODEL_AND_AUDIO_STRATEGY.md) | Model selection and speech architecture | d1-2B selected target; audio specialist proposed; neither claimed integrated |
-| [Android implementation](ANDROID_IMPLEMENTATION.md) | App implementation truth | Current Kotlin/JNI/llama.cpp state and remaining device gates |
-| [Android reference backend](ANDROID_REFERENCE_BACKEND.md) | Current inference path | Exact reference runtime, capabilities and limitations |
-| [Model lifecycle](MODEL_LIFECYCLE.md) | Artifact lifecycle design | Generic lifecycle requirements, not proof every artifact is supported |
-| [Device testing](DEVICE_TESTING.md) | Physical-device acceptance protocol | Test procedure; results belong in dated benchmark records |
-| [Emulator benchmark](BENCHMARK_RECORD_EMULATOR_V1.md) | Emulator evidence only | Emulator plumbing and functional metrics, never phone performance |
+| Active product and architecture decisions | [DECISIONS.md](DECISIONS.md) | Root historical ADR log, roadmap and model strategy |
+| Delivery order and exit evidence | [ROADMAP.md](../ROADMAP.md) | Architecture/implementation specifications |
+| Component boundaries and ownership | [ARCHITECTURE.md](ARCHITECTURE.md) | Inference contract and compute policy |
+| Model/session/backend API | [INFERENCE_CONTRACT.md](INFERENCE_CONTRACT.md) | Android implementation notes and research digest |
+| Checkpoint selection and modality boundary | [MODEL_AND_AUDIO_STRATEGY.md](MODEL_AND_AUDIO_STRATEGY.md) | ADR log and roadmap |
+| Android app, downloader, model lifecycle, reference backend and device acceptance | [ANDROID_IMPLEMENTATION.md](ANDROID_IMPLEMENTATION.md) | Former Android POC, manager, lifecycle and device-test files |
+| CPU/GPU/NPU placement | [COMPUTE_PLACEMENT.md](COMPUTE_PLACEMENT.md) | Architecture and native-engine specifications |
+| Independent inference-engine work | [NATIVE_INFERENCE.md](NATIVE_INFERENCE.md) | Root legacy engine-lab documents |
+| Memory, Skills and Workflow Graphs | [ADR-043](ADR-043-MEMORY-SKILLS-WORKFLOW-GRAPHS.md) | Dual-pipeline research digest |
+| Brand assets | [BRAND_IDENTITY.md](BRAND_IDENTITY.md) | Legacy LORD concept |
+| Dated performance evidence | [BENCHMARK_RECORD_EMULATOR_V1.md](BENCHMARK_RECORD_EMULATOR_V1.md) | General architecture claims |
 
-## 2. Document inventory and classification
+## 2. Consolidated documents
 
-### Root-level legacy / historical material
+The following files are now short compatibility pointers. Their content has been merged into the single Android specification:
+- `ANDROID_POC.md`
+- `ANDROID_MODEL_MANAGER.md`
+- `ANDROID_REFERENCE_BACKEND.md`
+- `MODEL_CATALOG_IMPLEMENTATION.md`
+- `MODEL_LIFECYCLE.md`
+- `DEVICE_TESTING.md`
 
-The following documents originate from the former trading-oriented LOLA design. They are retained for provenance and possible research reuse, but are not the active ACE product specification. Their claims must not be copied into ACE without source/code review and a current ADR:
+The detailed `DUAL_PIPELINE_RESEARCH.md` is retained as historical research. Its provisional thresholds and generic log-probability proposals are not the current d1 protocol. Use [Inference Contract](INFERENCE_CONTRACT.md) and [Model and Audio Strategy](MODEL_AND_AUDIO_STRATEGY.md).
 
-- `docs/RFC-002.md` — legacy trading RFC.
-- `docs/KEY_MANAGEMENT.md` — legacy exchange/wallet signing discussion; not an ACE model-security specification.
-- `docs/LORD.md` — superseded mascot/UI concept; the canonical identity is [BRAND_IDENTITY](BRAND_IDENTITY.md).
-- `docs/HARNESS.md`, `docs/CONTEXT.md`, `docs/MEMORY.md`, `docs/PIPELINE.md`, `docs/ROUTER.md`, `docs/TOOLS.md` — legacy trading decision-loop designs; reusable ideas require ACE contracts and implementation review.
-- `docs/ENGINE.md`, `docs/NANO_RIPL.md`, `docs/OPTIMIZATIONS.md`, `docs/BENCHMARKS.md`, `docs/MOBILE_FIRST.md`, `docs/LIQUID.md`, `docs/RESEARCH.md` — historical engine-lab research, measurements or assumptions. They are not proof of current Android app capabilities.
-- `docs/UI_UX.md` — legacy interface requirements; the actual current app screens and code take precedence.
-- `docs/LOLA_ACE_MIGRATION_AUDIT.md`, `docs/REPOSITORY_AUDIT_AND_MIGRATION_MAP.md` — dated migration snapshots; update only through a new audit, do not treat as current inventory.
+The original root `docs/DECISIONS.md` is an archive of the former ADR log. The active final decision record is [docs/ace/DECISIONS.md](DECISIONS.md).
 
-### ACE documents requiring status discipline
+## 3. Historical root documents
 
-- `docs/ace/ARCHITECTURE.md` — target component architecture; distinguish target boundaries from shipped wiring.
-- `docs/ace/DUAL_PIPELINE_RESEARCH.md` — historical research digest; the d1 model protocol and typed-answer requirements are clarified by [MODEL_AND_AUDIO_STRATEGY](MODEL_AND_AUDIO_STRATEGY.md).
-- `docs/ace/INFERENCE_CONTRACT.md` — generic `score_choices` is implemented as a contract operation, but the Android reference backend does not implement a d1 readout.
-- `docs/ace/ANDROID_POC.md` — acceptance target, not a claim that every checklist item has passed.
-- `docs/ace/ANDROID_MODEL_MANAGER.md` and `MODEL_CATALOG_IMPLEMENTATION.md` — must describe the current downloader/backend, not their original pre-inference implementation state.
-- `docs/ace/NATIVE_INFERENCE.md` — approved engineering track, not a delivered native engine.
-- `docs/ace/ADR-043-MEMORY-SKILLS-WORKFLOW-GRAPHS.md` — proposed architecture; its memory/skills/workflow features are not all implemented.
-- `docs/ace/COMPUTE_PLACEMENT.md` — policy only; no multi-backend scheduler or accelerator path is implemented.
-- `docs/ace/BENCHMARK_RECORD_EMULATOR_V1.md` — emulator-only evidence.
-- `docs/ace/BRAND_IDENTITY.md` — canonical visual identity.
+The following root-level documents originate from the earlier trading-oriented LOLA design. They are retained for provenance, not active ACE requirements:
+- `RFC-002.md`, `KEY_MANAGEMENT.md`, `LORD.md`, `HARNESS.md`, `CONTEXT.md`, `MEMORY.md`, `PIPELINE.md`, `ROUTER.md`, `TOOLS.md`, `ENGINE.md`, `NANO_RIPL.md`, `OPTIMIZATIONS.md`, `BENCHMARKS.md`, `MOBILE_FIRST.md`, `LIQUID.md`, `RESEARCH.md`, `UI_UX.md`.
+- `LOLA_ACE_MIGRATION_AUDIT.md` and `REPOSITORY_AUDIT_AND_MIGRATION_MAP.md` are dated migration snapshots, not current repository inventories.
+- `config/models.yaml` is the legacy engine-lab registry. The canonical Android catalogue is `models/catalog.v1.json`.
 
-## 3. Code-grounded findings
+Reuse ideas only after checking current code, license, model/runtime compatibility and an active ACE decision.
 
-Observed in the audited tree:
+## 4. Code-grounded baseline
 
-1. The Android app is Kotlin/Jetpack Compose and uses a Kotlin `LocalInferenceBackend` contract.
-2. The Android native reference path is a pinned llama.cpp b11960 CPU build. The JNI entry points implement text-model load/session/generate/cancel/unload; the CMake build disables llama.cpp tools and server.
-3. The current Android catalogue contains one model artifact: LFM3-1.7B Q4_K_M. It contains no d1 or audio model entry.
-4. The Android UI does not yet expose microphone capture, audio input, speech synthesis or audio playback through the inference backend.
-5. Rust `ace-core` contains separate Decision and Streaming ports and a dual-pipeline prototype. `ace-inference` contains a generic `score_choices` operation and adapters. This does not establish that the Android backend can execute d1.
-6. The current `LlamaCppReferenceBackend` is the app's text-generation path. d1's System-One protocol and LFM3-Audio's multimodal paths are not wired through that Kotlin/JNI interface.
-7. The legacy `config/models.yaml` and `crates/lola-infer` belong to the older engine-lab/trading lineage. They are not the canonical Android catalogue or an implemented ACE d1/audio path. Entries with TODO hashes are not installable trusted artifacts.
-8. The emulator benchmark is functional/plumbing evidence only. Physical Pixel 8 Pro PSS, thermal, throughput and sustained-use results remain unmeasured.
-9. The Android release workflow signs rolling device-test APKs with a committed development keystore. This is explicitly test-only; production signing must use a separate secret-held key and must never reuse the repository test key.
+At this audit point:
+- Android uses Kotlin/Jetpack Compose and a Kotlin `LocalInferenceBackend` interface.
+- The Android reference backend is pinned llama.cpp b11960, CPU-only, ARM64, and exposes text generation.
+- The Android catalogue contains only LFM3-1.7B Q4_K_M GGUF.
+- Rust ACE contracts contain separate Decision and Streaming ports/adapters, but the Android app is not bridged to them.
+- No d1 typed readout, audio capture, ASR, TTS, audio playback or adaptive multi-backend scheduler is integrated.
+- The emulator benchmark is functional/plumbing evidence only. Physical Pixel 8 Pro performance, PSS, thermals and sustained-use results remain outstanding.
+- The Android release workflow uses a committed development signing key for test APKs. It must never be reused for production; production signing requires a separate secret-held key.
 
-## 4. Corrections required before further implementation
+## 5. CI observation for this branch
 
-- Keep `models/catalog.v1.json` as the Android catalogue source of truth; do not silently merge the legacy `config/models.yaml`.
-- Pin d1/audio artifacts by immutable revision and SHA-256 before adding catalogue entries.
-- Extend the Decision result contract to represent d1 typed answers and abstention; do not equate generic choice scores with the full d1 API.
-- Keep host policy and side-effect authorization deterministic.
-- Treat LiquidCodec as a codec component, not a standalone ASR/TTS model.
-- Add audio capture, audio projector/codec loading, native audio inference and playback as explicit Android work.
-- Treat all memory/residency and hardware-placement assumptions as unverified until measured on physical devices.
-- Preserve the original brand identity. Do not use the legacy LORD asset/concept as the current mascot.
+At the last checked PR run:
+- Rust `check` workflow: success.
+- Android `assemble` workflow: failure before compilation because Gradle could not resolve plugin `org.jetbrains.kotlin.plugin.compose:2.4.21` from the configured plugin repositories.
+- This is a build/configuration issue, not a documentation test result. It was not changed in this documentation-only refactor.
 
-## 5. Evidence labels required in all active documents
+Re-run CI after the documentation commits. Do not describe the Android build as green until the workflow passes.
 
-Use one of these labels consistently:
+## 6. Required evidence vocabulary
 
 - **Implemented:** present in source and connected to the stated execution path.
-- **Tested — emulator:** exercised in the named emulator environment only.
-- **Tested — device:** exercised on the named physical device, with benchmark record.
-- **Architecture decision:** accepted direction, not implementation.
-- **Proposed:** not yet accepted or implemented.
+- **Tested — emulator:** exercised in the named emulator only.
+- **Tested — device:** exercised on the named physical device, with a benchmark record.
+- **Adopted decision:** accepted architecture direction, not necessarily implemented.
+- **Selected target:** chosen model or component, not integrated.
+- **Proposed:** not yet adopted or implemented.
 - **Research:** external claim or experiment requiring local validation.
 - **Historical:** retained for provenance; not an active product requirement.
 
-A compile, unit test, catalogue entry, model card or upstream CLI example is not proof of Android end-to-end support.
+A compile, unit test, type contract, catalogue entry, model card or upstream CLI example is not proof of Android end-to-end support.
