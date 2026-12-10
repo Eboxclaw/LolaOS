@@ -1,7 +1,6 @@
 # LOLA Decision Log (ADRs)
 
-Decisions locked with the owner on 2026-11-10 after five interrogation
-rounds. Format: context → decision → rejected alternatives.
+Historical note: ADR-001–ADR-041 were recorded during the former trading-oriented LOLA / engine-lab design. They are retained for provenance; they are not automatically active product requirements after the ACE pivot. ADR-042 marks the pivot to LOLA ACE. ADR-043 onward records the active ACE architecture, subject to each ADR's stated implementation gates. Format: context → decision → rejected alternatives.
 
 ---
 
