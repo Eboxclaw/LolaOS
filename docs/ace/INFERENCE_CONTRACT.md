@@ -37,6 +37,25 @@ The contract should include:
 
 Keep raw model output separate from parsed tool-call proposals. Tool execution is outside the inference engine.
 
+### Decision-model result semantics
+
+The generic `score_choices` operation is a narrow primitive, not a complete d1 integration. The selected d1-2B model returns typed answers and associated model scores/probabilities in a single forward pass. ACE must preserve answer type, answer value, question identity, abstention, score semantics and model/artifact/runtime provenance. Add optional evidence spans or visual locations only where the chosen backend supports them.
+
+Do not convert every d1 response into an untyped float array. Do not label raw scores as calibrated confidence without task-specific calibration. The current Android llama.cpp reference backend implements text generation; it does not implement the d1 System-One readout protocol. The Rust `ContractDecisionReadout` adapter is a contract adapter, not proof of a concrete d1 backend.
+
+
+The contract should include:
+- stable model ID, artifact hash, model family/revision and tokenizer/template metadata;
+- backend ID and backend version;
+- input message/token representation;
+- generation parameters (max output tokens, sampling configuration, stop conditions);
+- streaming chunk with sequence number and terminal status;
+- run/session IDs;
+- explicit error categories (unsupported operator, invalid artifact, out of memory, cancelled, deadline, backend failure);
+- diagnostics and timing fields.
+
+Keep raw model output separate from parsed tool-call proposals. Tool execution is outside the inference engine.
+
 ## 4. Streaming semantics
 
 - A run emits ordered chunks with monotonically increasing sequence numbers.
