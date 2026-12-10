@@ -93,12 +93,14 @@ never in the general ACE contract.
 
 ## 5. Model strategy
 
-- Initial target: **LFM3-1.7B** (pinned revision, SHA-256 — models/catalog.v1.json).
-- Future research: other LFM3 variants; Audio/Vision variants where
-  supported; **LFM3-Omni-2B** as a candidate, subject to verification of the
-  exact architecture, checkpoint and modalities.
-- Support for 1.7B never implies compatibility with other variants; model
-  capability declarations stay explicit and validated (ADR-037 lineage).
+The native inference track must not treat all model roles as one generic decoder:
+
+- **Streaming target:** LFM3-1.7B (the only model currently pinned in the Android catalogue).
+- **Decision target:** d1-2B, selected by ADR-046. It is a separate typed-decision checkpoint, not a chat generator and not interchangeable with LFM3-1.7B. Its readout protocol and supported answer types need a dedicated backend path.
+- **Optional speech specialist:** LFM3-Audio-2B, selected for investigation by ADR-047. It needs audio encoder/projector and LiquidCodec handling; it is not part of the current text POC.
+- **Deferred:** d1-Omni-2B and LFM3-Omni-2B. Do not introduce an Omni pair merely to obtain speech input/output.
+
+Each checkpoint has independent artifact, tokenizer, modality, quantization, runtime and memory requirements. Support for LFM3-1.7B never implies support for d1-2B or LFM3-Audio-2B. The native engine must pass per-model golden tests and same-device acceptance gates. See [MODEL_AND_AUDIO_STRATEGY](MODEL_AND_AUDIO_STRATEGY.md).
 
 ## 6. Benchmark programme
 
