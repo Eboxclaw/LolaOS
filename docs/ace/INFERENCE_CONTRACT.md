@@ -103,16 +103,15 @@ Do not treat llama.cpp, ONNX Runtime or LiteRT as the LOLA architecture. They ar
 - golden output/logit comparison with documented tolerances;
 - repeatability across backend versions.
 
+
 ---
 
-**Implemented surface (2026-11-22, pipeline-adapter PR).** The illustrative
-names above landed as: `generate` (ordered chunks + in-band cancellation),
-`prefill` (prompt processing, no generation), `score_choices` (generic
-decision-readout over the final prefill position; KV transient by
-contract), `diagnostics` (per-run metrics incl. TTFT) and `cancel`
-(out-of-band). Defaults return `UnsupportedCapability`, so Streaming-only
-backends remain valid implementors. The A10 dual-pipeline ports are
-bridged by `ace_inference::adapter` (`ContractDecisionReadout`,
-`ContractStreamingEngine`), each owning an independent session; the
-llama.cpp backend implements `generate` today — readout and native
-diagnostics arrive with its next slice.
+## 9. Implementation status (2026-12-10)
+
+- Rust `ace-inference` contains backend-neutral contracts and generic adapters for Decision and Streaming ports.
+- The generic `score_choices` operation is not equivalent to the full d1 System-One typed-answer protocol.
+- The Android Kotlin/JNI backend currently implements LFM3 text `generate`; it does not implement d1 readout, audio operations or the Kotlin↔Rust bridge.
+- The Rust adapters do not establish that a concrete d1 backend exists or that the Android app can execute a Decision pipeline.
+- The pinned Android reference backend is llama.cpp b11960. It remains the current app backend until LOLA Native Inference passes the acceptance gates.
+
+This contract is the single source of truth for inference operations, state ownership, streaming/cancellation semantics, backend capabilities and conformance. Product-level routing authority remains in the ACE host; see [Architecture](ARCHITECTURE.md). Hardware allocation policy is specified in [Compute Placement](COMPUTE_PLACEMENT.md).
