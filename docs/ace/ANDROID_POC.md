@@ -102,3 +102,7 @@ The app must clearly distinguish a downloaded file from a validated, installed a
 - [ ] Diagnostics report the actual backend and measured metrics.
 
 A UI mock or successful compile alone does not satisfy these acceptance criteria.
+
+## 8. Scope boundary: d1 and audio
+
+The first Android POC acceptance path remains LFM3-1.7B text chat. d1-2B is the selected future Decision-model target, but its artifact, typed readout and Android integration are not part of the current POC acceptance claim. LFM3-Audio-2B is an optional future speech specialist; microphone capture, audio projector/codec loading, ASR, TTS and playback are not implemented. LiquidCodec alone does not provide speech recognition or synthesis. See [MODEL_AND_AUDIO_STRATEGY](MODEL_AND_AUDIO_STRATEGY.md).
