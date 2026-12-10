@@ -1,4 +1,9 @@
-# LOLA model registry (ADR-006, ADR-019).
+# HISTORICAL ENGINE-LAB REGISTRY — NOT THE ANDROID ACE CATALOGUE.
+# This file belongs to the former nano-RIPL/trading workspace. Entries may
+# contain TODO hashes and unvalidated residency/quantization assumptions.
+# Do not use it to download or advertise models in the Android app.
+# Canonical Android artifact source: models/catalog.v1.json.
+# LOLA model registry (legacy ADR-006, ADR-019).
 # Every entry is loadable by the nano-RIPL layer behind the same two slots;
 # profiles in memory.yaml declare which PAIR is resident per device.
 # Runtime floor: llama.cpp b11960+ (GGUF metadata) — see docs/NANO_RIPL.md.
