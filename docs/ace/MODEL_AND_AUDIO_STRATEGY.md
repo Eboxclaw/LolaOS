@@ -21,6 +21,8 @@ d1-Omni-2B is 2.17B parameters and adds audio input. It does not produce a trans
 
 ACE's intended speech path can transcribe audio first and pass text to d1-2B. That avoids paying for d1-Omni's audio path when the decision itself only needs text. Reconsider d1-Omni only if ACE later needs decisions directly over raw audio that cannot be handled adequately by the speech specialist.
 
+**Why not d1.2 / d1.2-ultra?** Liquid AI's 16 November 2026 announcement presents d1.2 and d1.2-ultra as Liquid API models. d1.2-ultra leads the cited Decision Index v2.1 result, but the announcement does not publish local weights. No official local GGUF/safetensors release for these versions was verified in this audit. They are therefore not candidates for the local-only baseline unless Liquid publishes downloadable weights and a compatible runtime. For an on-device, open-weight profile, d1-2B is the strongest verified LFM3-based option in this review.
+
 **Important distinction:** d1-2B is not the same checkpoint as LFM3-1.7B. It is a separate fine-tuned decision model, with its own weights, artifact, tokenizer/runtime compatibility and memory cost.
 
 ## 3. What d1 integration actually requires
@@ -111,6 +113,7 @@ No stage is complete because a model card, GGUF file, CLI example or compile exi
 - [LFM3 Technical Report, arXiv:2612.00514](https://arxiv.org/abs/2612.00514)
 - [LFM3-1.7B model card](https://huggingface.co/LiquidAI/LFM3-1.7B)
 - [d1-2B model card](https://huggingface.co/LiquidAI/d1-2B)
+- [d1.2 / d1.2-ultra announcement](https://www.liquid.ai/blog/d1-2)
 - [d1-2B GGUF and llama.cpp protocol](https://huggingface.co/LiquidAI/d1-2B-GGUF)
 - [d1-Omni-2B model card](https://huggingface.co/LiquidAI/d1-Omni-2B)
 - [LFM3-Audio-2B model card](https://huggingface.co/LiquidAI/LFM3-Audio-2B)
