@@ -73,3 +73,7 @@ These timings support same-device comparisons. They have not yet been collected 
 6. Record cold-load time, prefill time, TTFT, decode tokens/s, peak PSS, context size, CPU frequency and thermal state.
 7. Add cancellation during prefill/decode, repeated load/unload and low-memory recovery device tests.
 8. Only then compare the reference backend against the LOLA Native Engine.
+
+## Model and modality scope
+
+This adapter currently exposes the text-generation path for the catalogued LFM3-1.7B artifact. It does not expose d1's System-One typed-decision protocol, LFM3-Audio's audio encoder/projector, microphone input, ASR, TTS or audio playback. The Android CMake profile disables llama.cpp tools and server targets; upstream CLI or HTTP examples are not callable app APIs. d1-2B and LFM3-Audio-2B require explicit in-process native APIs, artifact/sidecar pinning and Android acceptance tests before they can be listed as supported. See [MODEL_AND_AUDIO_STRATEGY](MODEL_AND_AUDIO_STRATEGY.md).
