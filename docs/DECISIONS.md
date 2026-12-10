@@ -1,3 +1,7 @@
+# Historical LOLA decision log
+
+> **Archive notice (2026-12-10).** This file preserves the original ADR-001–ADR-047 record, including the former trading-oriented LOLA / engine-lab decisions. It is not the active ACE specification. ADR-001–ADR-041 are historical and must not be treated as active ACE requirements. For the final active decisions governing LOLA ACE, use [docs/ace/DECISIONS.md](../ace/DECISIONS.md). Detailed subsystem decisions remain in their linked single-domain specifications.
+
 # LOLA Decision Log (ADRs)
 
 Historical note: ADR-001–ADR-041 were recorded during the former trading-oriented LOLA / engine-lab design. They are retained for provenance; they are not automatically active product requirements after the ACE pivot. ADR-042 marks the pivot to LOLA ACE. ADR-043 onward records the active ACE architecture, subject to each ADR's stated implementation gates. Format: context → decision → rejected alternatives.
