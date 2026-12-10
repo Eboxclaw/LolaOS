@@ -4,12 +4,10 @@ The project owner has corrected the earlier asset identification. The authoritat
 
 ## Canonical identity
 
-- **White Pearl** — official original LOLA brand artwork.
-- **Obsidian Blue** — official original LOLA brand artwork.
+- **Official logo:** the original Obsidian Blue cybernetic paw artwork.
+- **Official mascot:** the original White Pearl + Obsidian Blue cybernetic cat artwork.
 
-These names, and the original supplied master artwork for each, supersede the image previews that were first identified in this conversation. The earlier previews are not authoritative and must not be used as the source for app icons, splash screens, onboarding or marketing assets.
-
-Do not infer a logo/mascot role from the colour name alone. Preserve the exact source-to-role mapping supplied with the canonical original files. Do not redraw, reinterpret, recolour, crop destructively, or generate substitutes.
+These exact original pixel-art masters are the source of truth. They supersede all earlier previews, alternate mascot concepts and generated interpretations. Do not redesign, redraw, reinterpret, recolour, crop destructively, or generate substitutes. Preserve the supplied logo/mascot role mapping exactly.
 
 ## Android usage
 
