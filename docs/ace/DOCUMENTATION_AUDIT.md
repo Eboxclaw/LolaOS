@@ -57,6 +57,7 @@ Observed in the audited tree:
 6. The current `LlamaCppReferenceBackend` is the app's text-generation path. d1's System-One protocol and LFM3-Audio's multimodal paths are not wired through that Kotlin/JNI interface.
 7. The legacy `config/models.yaml` and `crates/lola-infer` belong to the older engine-lab/trading lineage. They are not the canonical Android catalogue or an implemented ACE d1/audio path. Entries with TODO hashes are not installable trusted artifacts.
 8. The emulator benchmark is functional/plumbing evidence only. Physical Pixel 8 Pro PSS, thermal, throughput and sustained-use results remain unmeasured.
+9. The Android release workflow signs rolling device-test APKs with a committed development keystore. This is explicitly test-only; production signing must use a separate secret-held key and must never reuse the repository test key.
 
 ## 4. Corrections required before further implementation
 
