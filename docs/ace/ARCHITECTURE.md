@@ -41,6 +41,10 @@ Inference backends
 
 The runtime lives in the app process. Do not rely on child inference processes or a local daemon on Android. Keep Kotlin↔Rust calls coarse-grained; token streaming should use bounded batches/events rather than one FFI call per scalar token if that creates measurable overhead.
 
+### Selected model roles
+
+The initial target profile is LFM3-1.7B for user-facing Streaming and d1-2B for typed Decision. d1-2B is not a conversational generator; its native typed-answer protocol must be represented explicitly by the inference contract. LFM3-Audio-2B is an optional future speech specialist for ASR/TTS, with LiquidCodec as a codec component. These two additions are not currently integrated into the Android app. d1-Omni is deferred; see [MODEL_AND_AUDIO_STRATEGY](MODEL_AND_AUDIO_STRATEGY.md).
+
 ## 3. Decision and Streaming pipelines
 
 These are peers with separate state machines.
