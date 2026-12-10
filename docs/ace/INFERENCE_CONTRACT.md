@@ -25,18 +25,6 @@ Names are illustrative until the Rust types and FFI shape are implemented. Avoid
 
 ## 3. Typed data
 
-The contract should include:
-- stable model ID, artifact hash, model family/revision and tokenizer/template metadata;
-- backend ID and backend version;
-- input message/token representation;
-- generation parameters (max output tokens, sampling configuration, stop conditions);
-- streaming chunk with sequence number and terminal status;
-- run/session IDs;
-- explicit error categories (unsupported operator, invalid artifact, out of memory, cancelled, deadline, backend failure);
-- diagnostics and timing fields.
-
-Keep raw model output separate from parsed tool-call proposals. Tool execution is outside the inference engine.
-
 ### Decision-model result semantics
 
 The generic `score_choices` operation is a narrow primitive, not a complete d1 integration. The selected d1-2B model returns typed answers and associated model scores/probabilities in a single forward pass. ACE must preserve answer type, answer value, question identity, abstention, score semantics and model/artifact/runtime provenance. Add optional evidence spans or visual locations only where the chosen backend supports them.
